@@ -1,4 +1,20 @@
-# Local editorial and visual review
+# Latest aesthetic refinement — 5 December 2026
+
+This update supersedes the historical H0 layout review below; that record is retained for traceability.
+
+**Current release status: REVIEW_REQUIRED.** The updated visual passed local technical checks, but has not been officially graded.
+
+- Current artifact: `entry.png`, 1024 × 1024 PNG, 220,901 bytes (215.72 KiB); SHA-256 `9327ba35d032ea9bf814302558cf738d738fcbf02d7682b0b4c523c36b49d439`.
+- The three lead stories now occupy the full row with taller illustrations; the map sits in its own sidebar beside the ten supporting cards. The paper ground is brighter, with stronger blue, gold, coral, mint and navy fields.
+- All 43 reports, their source data, order and attribution remain unchanged. Essential text remains at least 18px at the 1024px export; the brief index is 18.5px.
+- `node verify.mjs`: PASS; 43 stories, canonical data PASS, deterministic rendering, no geometry problems, and two offline runs reproduce the exact PNG.
+- Shared infographic gate: technical PASS, canonical PASS, zero geometry/asset/contrast issues, and zero browser/network errors. Its exhaustive visible-binding check remains FAIL for this compact format; release therefore stays REVIEW_REQUIRED.
+- Anti-slop: severity 0, no gating findings, three advisories. Groq scored 35/100 and Gemini 42/100; both critiques made visible-image reading errors, so their color/clipping assertions were rejected after inspecting the PNG. Their density and explanatory-depth concerns remain noted.
+- Final 1024/512/300px exports were opened and checked. The 300px preview retains hierarchy but not full brief readability. No official score, rank, push or submission is claimed.
+
+---
+
+# Historical H0 editorial and visual review
 
 **Release status: REVIEW_REQUIRED.** The requested bright, dense news image is implemented and locally validated. It has not been submitted or officially graded. Local technical success is separate from competitive visual judgment.
 
