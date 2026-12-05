@@ -37,7 +37,7 @@ try{
    const head=h.cloneNode(true);head.querySelectorAll('.story-id').forEach(n=>n.remove());
     return {id,headline:head.textContent.trim(),source:el.querySelector('[data-source-id]')?.textContent.trim(),caption:el.querySelector('[data-story-caption]')?.textContent.trim()||null,status:el.querySelector('[data-story-status]')?.textContent.trim().toLowerCase()||null};
   });
-  const fonts=[['Playfair',700],['InstrumentSerif',400],['Inter',400],['Oswald',700]].map(([family,weight])=>({family,weight,loaded:document.fonts.check(`${weight} 36px "${family}"`)}));
+  const fonts=[['Roboto',500],['Roboto',600],['BarlowCondensed',500],['BarlowCondensed',600]].map(([family,weight])=>({family,weight,loaded:document.fonts.check(`${weight} 36px "${family}"`)}));
   const svgGeometry=[...document.querySelectorAll('svg')].map(s=>{const b=s.getBBox(),r=s.getBoundingClientRect();return {bbox:{x:b.x,y:b.y,width:b.width,height:b.height},rect:{x:r.x,y:r.y,width:r.width,height:r.height}};});
   const numbers=[...document.querySelectorAll('.map-number')].map(el=>({id:+el.textContent,fontSize:parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a/2}));
   const marks=[...document.querySelectorAll('.map-pin')].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};});
@@ -130,10 +130,10 @@ try{
   if(renderHashes[0]!==renderHashes[1])problems.push('Reload rendering differs');
   fs.writeFileSync(path.join(output,'render-full.png'),first);
   fs.writeFileSync(path.join(output,'render-repeat.png'),second);
- const final=await sharp(second).resize(1024,1024,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9,effort:8}).toBuffer();
+  const final=await sharp(second).resize(1024,1024,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9,palette:false}).toBuffer();
  fs.writeFileSync(path.join(root,'entry.png'),final);
  fs.writeFileSync(path.join(output,'final-1024.png'),final);
-  for(const width of [512,300]){const preview=await sharp(final).resize(width,width,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9}).toBuffer();fs.writeFileSync(path.join(output,`preview-${width}.png`),preview);fs.writeFileSync(path.join(output,`entry-preview-${width}.png`),preview);}
+   for(const width of [512,300]){const preview=await sharp(final).resize(width,width,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9,palette:false}).toBuffer();fs.writeFileSync(path.join(output,`preview-${width}.png`),preview);fs.writeFileSync(path.join(output,`entry-preview-${width}.png`),preview);}
 }finally{await browser.close();}
 
 // The shared canonical validator checks source/date/fact references and geographic projection.
