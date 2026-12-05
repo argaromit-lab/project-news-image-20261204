@@ -1,4 +1,61 @@
-# Current 37-report edition — 5 December 2026
+# Current reference-format edition — 5 December 2026
+
+The latest user screenshot (`screenshot-20261205T031238344Z-915629b0.png`) pins this format and supersedes the earlier plain-paper layout. Its earlier-day news and artwork are not copied. This is a local revision of the previously submitted entry, not a replacement submission.
+
+Final artifact: `entry.png`, 1024×1024 PNG, **217,095 bytes**, SHA-256 `4461bc77080bd746d87ccbca5dafc07db863d517cb8ca71755ec87650bfdafbf`. Backup of the prior entry: `.makefun-kit/reference-format/H0/`; frozen H1/H3 renders and reports, the direction contract, source-navigation stress test and critic logs: `.makefun-kit/reference-format/`.
+
+The composition is now a navy masthead with a large white Friday date; a six-figure strip tied to recorded facts and story numbers; three lead cards with context and source/status footers; ten supporting cards in a 5×2 grid; a lower-left map with thirteen numbered pins; a lower-right two-column index of 24 briefs; date exclusions and a publisher key. There are still exactly **37 reports across 15 editorial regions**. All selected story records, headlines, source identities and URLs match the prior ledger byte-for-byte as parsed JSON. Thirteen original conceptual scenes are used; supporting scenes have their own 600×120 composition to keep subjects proportionate in the short frames.
+
+## Verification and its scope
+
+| Actual command / evidence | Observed result |
+| --- | --- |
+| `node build.mjs` | 37 stories, 15 regions, 37 publisher records |
+| `node verify.mjs` | Reference-format profile PASS: 3 leads + 10 supporting cards + 24 briefs, 13 scenes, 13 numbered pins, 37 map marks, 37 matching source links, no text overlap/clipping, loaded fonts, no numbered-pin collisions or browser/network errors |
+| Two fresh renders; two offline Python processes | Render SHA-256 values identical; both processes exit 0 and reproduce the exact entry PNG |
+| `node .makefun-kit/reference-format/stress.mjs` | PASS: unchanged complete story ledger; overlong headline, duplicate ID and missing-source fixtures detected; all 37 actual anchors clicked and opened their expected URLs with remote requests fulfilled locally |
+| Pillow `Image.verify()` | Complete PNG verified |
+| 1024/512/300 exports | Actual frozen H3 images opened; the small previews preserve composition, not full-text readability |
+| Shared `news-infographic-quality-gate.mjs --input index.html` | FAIL remains disclosed: 145 `small-text` findings, one canonical `MIN_TEXT` failure, and exhaustive visible-binding failures. Its overlap, clipping, missing-image and pin-overlap lists are empty; fresh render hashes match |
+
+The user-pinned reference uses tiered type. Actual final sizes are 22px lead heads, 18px supporting heads, 14.5px brief text, 12px source credits and 10–13px secondary metadata. The old uniform 18px template is **not passed**. The project verifier preserves that failure in `canonical`, separates source/date/fact/projection consistency (PASS), and measures the declared role sizes separately. It does not change or waive the shared validator. **Release status remains REVIEW_REQUIRED**, although the requested format, geometry and source-navigation checks pass. Publisher HTTP availability was not rechecked by the locally intercepted navigation test, and unchanged reporting is not independent factual corroboration. Linux/Python 3.13 was not executed in this revision.
+
+## Independent finish review
+
+The designer role could not start because its configured model was unavailable. A fresh general reviewer instead opened the actual reference and frozen H1 candidate. It requested three fixes: recompose the supporting panorama illustrations, restore the lead 2/3 bottom source insets, and increase brief source labels from 11px to 12px.
+
+That reviewer then opened all three H3 images and their measured report. Its verdict pass marked **all three listed fixes resolved**: proportionate panoramic subjects; exactly 12px bottom inset on every lead; all 24 brief source labels at 12px with no flagged collision. This is approval of those fixes and format fidelity, not a verification of news truth or a whole-competition win. Review session: `ses_dbbc65ea4ffeha43v5xOGSQg1w`.
+
+## Four ordered editorial perspectives
+
+These additional perspectives were applied by the primary operator to the final artifact hash above; they are not four independent reviewers.
+
+1. Editorial: preserve every selected source and headline, the publication/update basis, conditional WEF wording and Papua inconsistency. All statuses remain REPORTED. No stronger status is copied from the reference.
+2. Information design: the requested six-band composition and exact story counts are present. Sources have consistent baselines and the lead titles now have a balanced two-line rhythm. Twenty-four briefs remain denser than the reference's sixteen; full reading is intended at 1024px.
+3. Art direction: the navy date block, light panels, factual red callouts, numbered illustrations and map/index placement follow the reference. Original supporting scenes were recomposed rather than stretched. The smaller artwork and metadata are deliberate consequences of preserving 37 reports.
+4. Competition: no official score exists for this revised artifact. The previously submitted snapshot remains commit `6305eb553c8e0e7f7003fb758d36f5282da5cd95`; this format revision is local. The generic typography/binding template and the competitive critic threshold remain open.
+
+## Deterministic design detector
+
+**Anti-slop: severity 5 → clean, severity 0; 0 gating findings, 1 advisory, 0 external stylesheets.**
+
+| Guard | Hits | Action | Reason |
+| --- | ---: | --- | --- |
+| `redundant-border` | 5 | Applied the detector's own fixer | Remove duplicate framing on already-separated light panels |
+| `wide-body-tracking` | 1 | Applied the detector's own fixer | Restore compact tracking on small running text |
+| `overused-font-stack` | 1 advisory | Retained | Inter carries readable copy; other roles use Playfair and Oswald |
+
+## External comparison and limits
+
+Full comparison responses: `.makefun-kit/reference-format/critic-final.log`. Mistral had no live vision model matching the official price table. Groq/qwen3.8-27b scored **12/100** while incorrectly describing this navy/cream color vector image as a green-on-black terminal. Its requests for a navy/white palette, type hierarchy and clean vector scenes are implemented and visible; its contrary color/pixel description was rejected against the actual PNG. Gemini 3.1 Flash Lite scored **68/100**. Its three requests were stronger verification labels, a Why It Matters feature, and grouped briefs. Stronger certainty labels would require stronger evidence and were not invented; Why It Matters is already visible on all three leads; grouping would change the stable ordered index, so the existing two-column structure was retained. Its residual concern about index density is valid and disclosed.
+
+No >90 critic result, uniform-type pass, independent source corroboration, or new official competition score is claimed. The H0/H1/H2/H3 records retain the bounded technical changes and reviewer-directed correction rather than repeatedly calling critics for favorable scores. The previous operator rubric belongs to the historical edition below; no new numerical beauty score is invented for the format request.
+
+Modified files: `index.html`, `layout.js`, `visuals.js`, `build.mjs`, `verify.mjs`, `entry.png`, `README.md`, `ASSETS.md`, this review and `DESIGN.md`. No source story file, source-time observation, remote branch or submitted snapshot was changed by this format revision.
+
+---
+
+# Historical 37-report edition — 5 December 2026
 
 The reader-focused edition supersedes the historical reviews below. The requested reduction and visual refinement are implemented. **Technical status: PASS. Competitive/editorial release status: REVIEW_REQUIRED**, not an official grade.
 

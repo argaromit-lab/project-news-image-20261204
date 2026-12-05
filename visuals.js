@@ -1,4 +1,4 @@
-/* Ten original conceptual illustrations. Buildings and people are illustrative,
+/* Thirteen original conceptual illustrations. Buildings and people are illustrative,
    not photographs, incident reconstructions or portraits of named individuals. */
 (() => {
  const R=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
@@ -136,12 +136,116 @@
    +L(113,65,9,183,'#627778',1)+L(215,165,247,181,'#627778',1)+L(330,88,245,180,'#627778',1)
    +P('M0 183Q111 175 230 185T462 181T600 187V220H0Z','#779ba1')
    +P('M32 194Q88 185 143 193M187 208Q296 196 402 204M397 191Q475 182 575 193','none','stroke="#b7cdca" stroke-width="3"')
-   +[22,75,139,203,267,331,395,459,523,587].map((x,i)=>L(x,10+(i%3)*13,x-10,36+(i%3)*13,'#708e9b',1.7)).join('')
+   +[22,75,139,203,267,331,395,459,523,587].map((x,i)=>L(x,10+(i%3)*13,x-10,36+(i%3)*13,'#708e9b',1.7)).join(''),
+  workshop:id=>sky(id)
+   +R(0,168,600,52,'#aeb4ac')+R(61,74,372,112,'#93a6a5')
+   +P('M45 76L75 58H411L444 76Z','#5d7580')+P('M433 74L475 95V186H433Z','#627c84')
+   +R(78,94,338,18,'#becbc1')+glass(90,124,5,2,31,26)+R(278,120,112,65,'#566c72')
+   +[0,1,2,3,4,5].map(i=>L(283,127+i*9,385,127+i*9,'#8fa39f',2)).join('')
+   +P('M0 200L600 188V220H0Z','#7b8f92')+L(21,201,570,191,'#d2d5c4',3)
+   +R(493,76,17,110,'#b4b5a5')+E(501,77,9,4,'#7b8f8d')
+   +P('M496 71Q473 48 489 33Q505 16 485 1H521Q538 20 520 40Q505 54 516 72Z','#9eafb0','opacity=".75"')
+   +person(531,132,.69,'#9b7958','#bb8f6e',true)
+   +L(47,160,47,196,'#475e69',3)+L(36,162,58,162,'#475e69',2),
+  court:id=>sky(id,true)
+   +R(0,178,600,42,'#abb09d')+R(74,77,284,108,'#c8b98f')
+   +P('M61 79L213 21 372 79Z','#e8d7a9')+P('M70 79H364V91H70Z','#9da181')
+   +[96,153,210,267,324].map(x=>R(x,94,19,81,'#efe3be')+R(x+15,94,4,81,'#b6ae8b')+R(x-4,91,27,7,'#f7e9c7')).join('')
+   +R(62,180,311,10,'#c3b58d')+R(49,191,337,10,'#d6c79d')
+   +P('M388 76L523 82 511 184 376 178Z','#f4ecd4','stroke="#a8b0a0" stroke-width="2"')
+   +L(403,96,505,101,'#617e88',4)+L(400,111,487,116,'#829893',3)+L(399,124,494,129,'#829893',3)
+   +C(430,156,18,'none','stroke="#c8a25c" stroke-width="6"')+C(456,156,18,'none','stroke="#dec38d" stroke-width="6"')
+   +L(558,43,558,183,'#687e7d',3)+R(560,46,33,37,'#f9edd5')+C(577,64,9,'#ad5c53'),
+  accounts:id=>R(0,0,600,220,`url(#${id}-sky)`)
+   +P('M0 170Q146 160 300 175T600 169V220H0Z','#92a79f')
+   +R(46,43,240,146,'#395867','rx="7"')+R(57,55,218,115,'#d5e5dc','rx="3"')+R(146,187,40,14,'#496875')+R(109,201,114,7,'#657d80')
+   +[0,1,2,3,4,5].map(i=>{
+    const x=77+i%3*65,y=77+Math.floor(i/3)*49;
+    return C(x+16,y+9,8,'#82a7a5')+P(`M${x+2} ${y+35}Q${x+4} ${y+19} ${x+16} ${y+19}Q${x+29} ${y+19} ${x+31} ${y+35}Z`,'#799d9f');
+   }).join('')
+   +R(342,38,88,158,'#334f60','rx="10"')+R(350,51,72,125,'#e6ecd8','rx="4"')+C(386,185,4,'#a3bdb7')
+   +P('M369 115V96Q369 73 386 73 403 73 403 96V115','none','stroke="#8aab9f" stroke-width="8"')
+   +R(363,108,47,42,'#557e79','rx="4"')+C(386,125,5,'#f1dfae')+R(383,126,6,13,'#f1dfae')
+   +P('M468 101L508 85 550 101V144Q550 172 509 191 468 173 468 144Z','#ad5549')
+   +L(489,120,529,160,'#f9e9c7',7)+L(529,120,489,160,'#f9e9c7',7)
+ };
+ // Supporting scenes are composed for a wide frame, rather than cropping the
+ // taller lead artwork. Subjects keep their proportions and fill the short slot.
+ const supportSky=id=>R(0,0,600,120,`url(#${id}-sky)`);
+ const supportArt={
+  summit:id=>R(0,0,600,120,`url(#${id}-wall)`)+R(120,6,388,82,'#d3d3b8')
+   +[168,245,322,399,476].map(x=>L(x,8,x,86,'#b5bda9',2)).join('')
+   +[180,277,374,471].map((x,i)=>person(x,39,.77,i%2?'#3d5260':'#667b7e','#bb8d6f')).join('')
+   +P('M82 86L125 71H500L558 86 542 113H93Z','#8b684e')+R(93,106,449,12,'#5a4b3f')
+   +[150,245,340,435].map(x=>R(x,84,40,6,'#f5e8c8')+L(x+24,83,x+29,69,'#334d58',2)+C(x+29,68,3,'#334d58')).join('')
+   +L(48,9,48,111,'#8b805c',3)+R(50,12,47,14,'#34755b')+R(50,26,47,14,'#fff1d4')+R(50,40,47,14,'#aa4f43'),
+  airport:id=>supportSky(id)+R(0,87,600,33,'#a0aaa3')+R(7,45,140,44,'#a0b2af')+glass(20,55,5,1,24,22)
+   +P('M145 77Q168 61 214 62L508 62Q548 64 577 80L554 88 220 94 151 88Z','#f5f0dc')
+   +P('M463 62L482 10 502 8 498 65Z','#446b88')+P('M282 73L366 30 392 32 335 76Z','#d6dfd6')
+   +P('M294 84L367 111 340 114 265 91Z','#879fa7')
+   +[225,247,269,291,313,335,357,379,401,423,445,467,489,511,533].map(x=>E(x,74,4,3,'#50768a')).join('')
+   +L(206,85,548,82,'#ac5b4b',3)+L(228,94,228,104,'#435968',3)+C(228,107,5,'#334b59')+L(515,87,515,101,'#435968',3)+C(515,105,5,'#334b59')
+   +L(0,114,600,110,'#e7dfbf',3)+person(100,64,.57,'#536e7d','#ba8b6a',true)
+   +R(12,17,46,11,'#dfb943')+R(12,28,46,11,'#456a94')+R(12,39,46,11,'#b5584c'),
+  bank:id=>supportSky(id)+R(0,107,600,13,'#b0b5a0')+R(89,38,426,67,'#8b9c8d')
+   +P('M68 38L299 0 533 38Z','#e6d7b2')+R(78,38,446,9,'#b7b18e')
+   +[104,167,230,293,356,419,482].map(x=>R(x,47,22,56,'#e8dcba')+R(x+17,47,5,56,'#beb596')+R(x-4,44,31,6,'#f3e6c4')).join('')
+   +R(77,103,450,7,'#c4b894')+R(63,111,478,9,'#dacdac')+C(299,23,14,'#beaa73')+C(299,23,10,'#d8c89c')
+   +L(32,13,32,112,'#768674',3)+R(34,15,34,9,'#d8a04d')+R(34,24,34,9,'#fff3db')+R(34,33,34,9,'#5f815f')+C(51,28,3,'#5a6c7b'),
+  sydney:id=>supportSky(id)+C(525,19,21,'#edc47f')+R(0,83,600,37,'#6495a9')
+   +P('M49 91L117 79H500L552 101H40Z','#bfb394')
+   +P('M106 89Q124 33 192 14L176 89Z','#f8edd0')+P('M128 89Q145 52 185 28L176 89Z','#d0ccb5')
+   +P('M177 89Q214 17 291 0L265 90Z','#fff1cf')+P('M204 90Q234 44 281 14L265 90Z','#d3cbb0')
+   +P('M267 90Q304 39 380 28L359 91Z','#f9efd0')+P('M298 90Q326 57 373 39L359 91Z','#d0ccb2')
+   +P('M362 92Q397 60 454 51L435 94Z','#f8eccb')+R(77,94,446,7,'#a69c7d')
+   +P('M43 110Q154 101 268 109T548 108','none','stroke="#c0d2cb" stroke-width="3"'),
+  fibre:id=>supportSky(id)+R(0,96,600,24,'#b2ac92')
+   +R(54,17,124,86,'#5c777a')+P('M178 17L193 29V104L178 103Z','#3f5d65')+R(65,27,102,65,'#b7c6bb')
+   +[39,54,69,84].map(y=>L(74,y,156,y,'#7c9995',4)).join('')
+   +E(289,61,47,48,'#76533a')+R(289,13,50,96,'#927044')+E(339,61,47,48,'#c19d64')+E(339,61,35,36,'#355761')
+   +[0,1,2,3,4,5,6,7].map(i=>L(339+Math.cos(i*Math.PI/4)*10,61+Math.sin(i*Math.PI/4)*10,339+Math.cos(i*Math.PI/4)*41,61+Math.sin(i*Math.PI/4)*42,'#c7a66e',5)).join('')+E(339,61,10,11,'#e0c28b')
+   +P('M339 61Q409 56 404 92T600 101','none','stroke="#2b4955" stroke-width="6"')
+   +person(493,47,.83,'#d69d43','#805c45')+L(487,48,487,81,'#eee0a9',4)+P('M482 31Q482 17 493 17 505 17 505 31Z','#e7be63')+L(478,31,509,31,'#d1a348',4),
+  boat:id=>supportSky(id)+R(0,39,600,81,'#709ba9')
+   +P('M0 68Q54 54 115 68T230 68T345 68T460 68T600 63V120H0Z','#4b7e92')
+   +P('M38 55Q183 46 336 57L303 97Q169 116 75 94Z','#b7a781')+P('M65 68Q183 88 320 67L302 91Q182 108 82 90Z','#345362')
+   +L(43,57,337,57,'#e0d2a8',5)+[104,160,216,272].map(x=>L(x,57,x-4,93,'#657c7c',3)).join('')
+   +P('M442 57L552 57 536 79H452Z','#dadfcb')+R(480,35,36,21,'#dce2d1')+R(486,38,16,12,'#7a9aa4')+L(494,34,494,17,'#385564',2)
+   +C(393,83,28,'#efe6c9')+C(393,83,14,'#4c7f93')+L(374,63,383,72,'#ba6851',10)+L(404,94,413,103,'#ba6851',10)
+   +P('M11 113Q91 102 163 113M451 103Q503 94 578 102','none','stroke="#bbd2cc" stroke-width="3"'),
+  tents:id=>supportSky(id)+P('M0 25Q103 6 209 24T440 21T600 25V0H0Z','#a2b5b9')+R(0,94,600,26,'#7f9b9b')
+   +P('M27 104L117 6 220 104Z','#d9cdb0')+P('M117 6L201 52 236 104H220Z','#a0a292')+P('M87 104L117 48 151 104Z','#415a64')
+   +L(117,6,117,49,'#f3e7c8',2)+L(47,82,110,20,'#b4ad92',2)
+   +P('M264 104L336 30 422 105Z','#e5d9b9')+P('M336 30L418 61 440 105H422Z','#aeb09d')+P('M310 104L336 66 361 104Z','#657c7e')
+   +P('M457 105L509 59 575 106Z','#d1cbb1')+L(117,7,10,111,'#627878',1)+L(336,30,249,112,'#627878',1)
+   +P('M0 116Q101 108 220 116T451 115T600 114','none','stroke="#c3d4cd" stroke-width="3"')
+   +[38,137,236,335,434,533].map(x=>L(x,4,x-8,22,'#708e9b',1.5)).join(''),
+  workshop:id=>supportSky(id)+R(0,103,600,17,'#829595')+R(58,35,365,70,'#95a9a7')
+   +P('M43 35L70 18H404L440 35Z','#607984')+P('M423 35L455 52V105H423Z','#657f84')
+   +R(76,46,330,14,'#c3d0c4')+glass(85,72,5,1,30,24)+R(270,65,114,39,'#4b6973')
+   +[73,83,93].map(y=>L(278,y,377,y,'#8ba49e',2)).join('')
+   +R(479,19,14,84,'#b5b7a7')+P('M480 17Q460 3 477-11H505Q518 5 492 19Z','#a6b7b5','opacity=".7"')
+   +person(534,51,.81,'#a57e52','#b68b6b',true)+L(7,116,598,109,'#d7d7bf',2),
+  court:id=>supportSky(id)+R(0,106,600,14,'#b1b5a1')+R(62,39,292,67,'#cbbb95')
+   +P('M48 40L210 2 370 40Z','#e8d8b3')+R(56,40,306,9,'#a5a58b')
+   +[80,137,194,251,308].map(x=>R(x,49,22,56,'#f2e5c0')+R(x+17,49,5,56,'#c0b597')).join('')
+   +R(49,105,322,8,'#d7c8a1')
+   +P('M400 14L531 22 519 108 387 99Z','#f7edd4','stroke="#a2b0a1" stroke-width="2"')
+   +L(411,34,512,41,'#6a8588',4)+L(408,49,497,55,'#8aa09a',3)
+   +C(440,79,17,'none','stroke="#c7a261" stroke-width="6"')+C(465,80,17,'none','stroke="#dfc491" stroke-width="6"')
+   +L(563,6,563,108,'#72837d',3)+R(565,10,29,33,'#fff0d2')+C(579,26,8,'#ac574c'),
+  accounts:id=>supportSky(id)+R(0,105,600,15,'#a0b4a8')
+   +R(66,11,226,91,'#365867','rx="5"')+R(75,19,208,69,'#d7e7dc')+R(160,101,35,10,'#547580')+R(132,112,90,6,'#74908c')
+   +[117,181,245].map(x=>C(x,40,11,'#82a9a4')+P(`M${x-19} 76Q${x-18} 54 ${x} 54Q${x+18} 54 ${x+19} 76Z`,'#779f9e')).join('')
+   +R(345,4,70,112,'#345362','rx="8"')+R(352,14,56,83,'#e8ecd7','rx="3"')+C(380,106,4,'#abc3b8')
+   +P('M366 61V44Q366 28 380 28 394 28 394 44V61','none','stroke="#88a69a" stroke-width="6"')+R(362,54,36,32,'#567f79','rx="3"')+C(380,67,4,'#ead8a8')+R(378,68,4,10,'#ead8a8')
+   +P('M473 32L513 17 553 32V65Q553 90 513 108 473 91 473 65Z','#ac5b4b')+L(494,43,533,83,'#f8e8c8',6)+L(533,43,494,83,'#f8e8c8',6)
  };
  window.scene=(name,description,variant='lead')=>{
   const id=`scene-${name}`;
   const title=String(description).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-  const view=variant==='support'?'0 38 600 144':'0 0 600 220';
-  return `<svg class="scene" viewBox="${view}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Conceptual illustration: ${title}"><title>Conceptual illustration: ${title}</title><defs><linearGradient id="${id}-sky" x2="0" y2="1"><stop stop-color="#b8d3e1"/><stop offset="1" stop-color="#f2e9cb"/></linearGradient><linearGradient id="${id}-wall" x2="0" y2="1"><stop stop-color="#ede5cf"/><stop offset="1" stop-color="#b9b8a1"/></linearGradient></defs>${art[name](id)}</svg>`;
+  const view=variant==='support'?'0 0 600 120':'0 0 600 220';
+  const drawing=variant==='support'?supportArt[name]:art[name];
+  return `<svg class="scene" viewBox="${view}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Conceptual illustration: ${title}"><title>Conceptual illustration: ${title}</title><defs><linearGradient id="${id}-sky" x2="0" y2="1"><stop stop-color="#b8d3e1"/><stop offset="1" stop-color="#f2e9cb"/></linearGradient><linearGradient id="${id}-wall" x2="0" y2="1"><stop stop-color="#ede5cf"/><stop offset="1" stop-color="#b9b8a1"/></linearGradient></defs>${drawing(id)}</svg>`;
  };
 })();

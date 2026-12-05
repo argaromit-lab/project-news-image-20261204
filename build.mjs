@@ -44,7 +44,7 @@ const map={projection:'equirectangular',bounds:{west:-180,east:180,north:84,sout
 const edition = {
  schemaVersion:1,kind:'news',title:'Friday, 4 December 2026 — World news',date:'2026-12-04',timezone:'Etc/UTC',cutoffUtc:'2026-12-05T00:00:00Z',
  window:{startUtc:'2026-12-04T00:00:00Z',endUtc:'2026-12-05T00:00:00Z'},
- expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:18},
+  expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:10,minHeadlinePx:18,minBriefPx:14.5,minSourcePx:12,typographyNote:'The user-selected reference uses tiered editorial type. Headlines and sources retain distinct measured role sizes; compact metadata is smaller than the previous uniform 18px edition.'},
   stories:stories.map(s=>({...s,id:s.id,category:s.field,certainty:'reported',caption:s.caption||s.headline,eventDate:s.eventDate||'unknown',eventUtc:null,publishedUtc:sources.find(x=>x.id===`s${s.sourceKey}`).publishedUtc,utcBasis:'publication',sourceIds:[`s${s.sourceKey}`],factIds:facts.filter(f=>f.story===s.id).map(f=>f.id),location:{name:s.place,lon:s.lon,lat:s.lat}})),
  facts,assertions:[],sources,exclusions,map,
   editorialNote:'Publication/update basis means the cited report qualifies on 4 December UTC, not that every underlying event began that day. An unresolved event date is recorded as unknown, never inferred from publication. Reported source assertions are attributed, not independently confirmed.'
