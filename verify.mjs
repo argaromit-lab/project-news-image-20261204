@@ -46,7 +46,9 @@ try{
    const a=marks[i],b=marks[j];
    if(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)<(a.w+b.w)/2-0.5)pinCollisions.push([i+1,j+1]);
   }
-   const textRects=[];
+    const textRects=[],insetFailures=[],headerTextInsets=[];
+    const canvasBox=document.querySelector('#artboard').getBoundingClientRect();
+    const headerBox=document.querySelector('.masthead').getBoundingClientRect();
    const walker=document.createTreeWalker(document.querySelector('#artboard'),NodeFilter.SHOW_TEXT);
    while(walker.nextNode()){
     const node=walker.currentNode,parent=node.parentElement;
@@ -55,7 +57,25 @@ try{
     const owner=parent.closest('[data-story-id]')||parent;
     const box=owner.getBoundingClientRect();
      const role=parent.closest('.brief-copy')?'brief':parent.closest('h1,h2,h3')&&!parent.closest('.panel-title')?'headline':parent.closest('a[data-source-id]')?'source':parent.closest('.caption')?'caption':'metadata';
-     for(const r of range.getClientRects())textRects.push({text:node.textContent.trim(),role,id:+owner.dataset.storyId||null,x:r.x,y:r.y,right:r.right,bottom:r.bottom,clipped:r.x<box.x-1||r.right>box.right+1||r.y<box.y-1||r.bottom>box.bottom+1,fontSize:parseFloat(getComputedStyle(parent).fontSize)/2});
+      for(const r of range.getClientRects()){
+       const text=node.textContent.trim();
+       textRects.push({text,role,id:+owner.dataset.storyId||null,x:r.x,y:r.y,right:r.right,bottom:r.bottom,clipped:r.x<box.x-1||r.right>box.right+1||r.y<box.y-1||r.bottom>box.bottom+1,fontSize:parseFloat(getComputedStyle(parent).fontSize)/2});
+       if(r.x<canvasBox.x+23||r.right>canvasBox.right-23||r.y<canvasBox.y+15||r.bottom>canvasBox.bottom-7)insetFailures.push(`Canvas text inset: ${text}`);
+       if(parent.closest('.masthead')){
+        const insets={text,left:(r.x-headerBox.x)/2,top:(r.y-headerBox.y)/2,right:(headerBox.right-r.right)/2,bottom:(headerBox.bottom-r.bottom)/2};
+        headerTextInsets.push(insets);
+        if(Math.min(insets.left,insets.right)<17.5||Math.min(insets.top,insets.bottom)<7.5)insetFailures.push(`Header text inset: ${text}`);
+       }
+       const body=parent.closest('.story-body');
+       if(body){
+        const bodyBox=body.getBoundingClientRect();
+        if(r.x<bodyBox.x+23||r.right>bodyBox.right-23||r.bottom>bodyBox.bottom-23)insetFailures.push(`Card text inset: ${text}`);
+       }
+       for(let ancestor=parent;ancestor&&ancestor!==document.body;ancestor=ancestor.parentElement){
+        const style=getComputedStyle(ancestor),ancestorBox=ancestor.getBoundingClientRect();
+        if((/(hidden|clip|scroll|auto)/.test(style.overflowX)&&(r.x<ancestorBox.x-1||r.right>ancestorBox.right+1))||(/(hidden|clip|scroll|auto)/.test(style.overflowY)&&(r.y<ancestorBox.y-1||r.bottom>ancestorBox.bottom+1))){insetFailures.push(`Ancestor clipping: ${text}`);break;}
+       }
+      }
    }
    const overlaps=[];
    for(let i=0;i<textRects.length;i++)for(let j=i+1;j<textRects.length;j++){
@@ -65,7 +85,7 @@ try{
     const sourceLinks=[...document.querySelectorAll('a[data-source-id]')].map(el=>({id:el.dataset.sourceId,href:el.href}));
     const composition={leads:document.querySelectorAll('.lead').length,supporting:document.querySelectorAll('.medium').length,briefs:document.querySelectorAll('.brief').length,scenes:document.querySelectorAll('.scene').length,pins:document.querySelectorAll('.map-pin').length,marks:document.querySelectorAll('[data-map-story-id]').length};
     const typographyMinimum={headline:18,brief:14.5,source:12,caption:14,metadata:10};
-    return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,typographyMinimum};
+     return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,typographyMinimum,insetFailures,headerTextInsets};
  });
  for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
  for(const s of edition.stories){
@@ -89,7 +109,8 @@ try{
    if(r.clipped)problems.push(`Text bounds: ${r.text}`);
     if(r.fontSize<audit.typographyMinimum[r.role])problems.push(`${r.role} text below the reference-format size: ${r.text}`);
   }
-   if(audit.overlaps.length)problems.push(`Text overlaps: ${JSON.stringify(audit.overlaps)}`);
+    if(audit.overlaps.length)problems.push(`Text overlaps: ${JSON.stringify(audit.overlaps)}`);
+    problems.push(...audit.insetFailures);
    if(JSON.stringify(audit.composition)!==JSON.stringify({leads:3,supporting:10,briefs:24,scenes:13,pins:13,marks:37}))problems.push('Reference composition differs from 3 leads + 10 supporting cards + 24 briefs + 37 geographic marks');
  const first=await page.locator('#artboard').screenshot({animations:'disabled'});
  await load();

@@ -1,4 +1,22 @@
-# Current bright palette — 5 December 2026
+# Current professional palette and text fit — 5 December 2026
+
+The user's correction rejects the previous electric palette. The current image uses editorial blue `#245b80`, white reading panels, brick-red `#b64034` fact accents, subtle gray-blue reporting labels and natural illustration materials. The automatic minimum-saturation transform was removed; selected scene pigments now receive moderate adjustments. The map and date rail are quieter. Illustration mean HSV saturation is 29.9%, compared with the rejected version's 58.7%; these are descriptive pixel statistics, not design scores.
+
+Artifact: `entry.png`, 1024×1024 PNG, **200,332 bytes**, SHA-256 `8308a96dcd89496f2b6ca5481e307b86f5260bc57bd70fe6355f02882e9f1e7e`. Backup of the rejected palette and its source/report: `.makefun-kit/professional-palette/H0/`; frozen final images and reports: `.makefun-kit/professional-palette/final/`.
+
+The masthead's old flex children exceeded its height. The previous report places “THE WORLD IN ONE DAY” at only 0.055px from the image top. Explicit header rows and revised line metrics now place it **18px from the left and 10px from the top**. The right metadata retains 18px right clearance and the subtitle 11px bottom clearance. The date is 46px at final size. The figure-strip label now renders deliberately on two lines; number line heights were corrected so their actual font bounds fit. Small amounts of unused support/index height fund the larger header without changing the requested story composition.
+
+`node verify.mjs`: **reference-format PASS**, source/date/fact consistency PASS, all fonts loaded, no text overlap/clipping, no source-binding errors, no numbered-map collision, no browser/network errors, two identical fresh renders and two offline outputs. The verifier now checks every text rectangle against canvas edges, masthead clearances, card-body horizontal/bottom insets and clipping ancestors. `node .makefun-kit/professional-palette/audit.mjs`: **PASS**, all source links and canonical visible bindings unchanged; 207 text/background pairs including map labels meet their contrast requirements, minimum **5.03:1**. An intentionally flush header fixture is detected by the inset check. The complete PNG and its actual 1024/512/300 exports were opened. Anti-slop PASS: severity 0, zero gating findings, one retained font-stack advisory and zero external stylesheets.
+
+All 37 selected news records, source-time observations, source URLs, report order and offline Python entrypoint remain unchanged. The reference's tiered small-type limits also remain: the generic uniform 18px template is still FAIL and release status remains REVIEW_REQUIRED. No new factual corroboration, official competitive grade, push or replacement submission is claimed.
+
+A fresh independent reviewer opened the rejected image and the final 1024/512/300 images, verified the final hash, and returned **SHIP for the requested visual correction**. It found the editorial palette and header spacing resolved, with no mandatory visual fix. That disposition covers the palette/text-spacing request, not the news facts or the generic 18px template. Review session: `ses_dbba70f0effebTdZh3RpI25vsN`.
+
+Modified source: `index.html`, `visuals.js`, `verify.mjs`; artifact: `entry.png`; documentation: `DESIGN.md`, `README.md` and this review. Validation logs and color/inset measurements are preserved under `.makefun-kit/professional-palette/`.
+
+---
+
+# Historical bright palette — 5 December 2026
 
 The user's request changes the approved format's colors to brighter, stronger hues. Header and navigation now use bright blue `#0963e6`; cards are white, red callouts are more vivid, reporting labels use amber with dark text, and the illustrations/map use clear blue water, stronger greens and warm yellow highlights. SVG pigments are recolored during generation; natural skin tones and all original geometry are preserved.
 

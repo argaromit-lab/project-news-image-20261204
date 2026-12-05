@@ -1,49 +1,28 @@
 /* Thirteen original conceptual illustrations. Buildings and people are illustrative,
    not photographs, incident reconstructions or portraits of named individuals. */
 (() => {
- // The vivid edition replaces muted pigments at SVG generation time. Natural
- // complexions and the original geometric shading remain distinct.
- const skinPigments=new Set(['#b77c5e','#80513f','#c09272','#bb8c6b','#c99a79','#855e46','#906044','#916247','#b98b6c','#b58a6b','#805c45','#bb8f6e','#bb8d6f','#ba8b6a','#b68b6b']);
- const vividPigments={
-  '#b8d3e1':'#38b9ff','#f2e9cb':'#c3f1ff','#ede5cf':'#ffe45c','#b9b8a1':'#eeb52c',
-  '#819aa7':'#61b7eb','#7a8589':'#3199df','#596d78':'#1768b1','#d3d1bb':'#fff3b0',
-  '#b1ada0':'#ffca66','#687b82':'#267bbb','#d6d1bd':'#fff1aa','#a7aa9d':'#68c8bc',
-  '#6c8288':'#218fa6','#8b9290':'#70a9cd','#65777c':'#4185b4','#6e8996':'#1b7bca',
-  '#a7bec6':'#a1e0ff','#3e83aa':'#008afa','#e8c450':'#ffdf19',
-  '#b9b1a0':'#ffd173','#8a9290':'#64abc5','#b5aca0':'#ffc177','#7b8280':'#3b91a4',
-  '#546c79':'#197dd1','#ddd4ba':'#ffeca1','#74868a':'#64b6e5','#435e7e':'#1667d4',
-  '#a54f49':'#e63c30','#7c9d8c':'#50d28c','#4d7c69':'#08a95f','#8b9579':'#8cd34c',
-  '#c7b193':'#ffd372','#b49d7e':'#e7ac45','#a88b63':'#f2b34b','#786b4c':'#b57c22',
-  '#a27747':'#db8e1d','#6e5a3e':'#a36313','#b79a71':'#f1bd61','#967046':'#d68a20',
-  '#caa76e':'#ffdf85','#c0a16e':'#ffd87a','#2f6051':'#078b47',
-  '#d3d3b8':'#ffe96b','#b5bda9':'#e3ba38','#8b684e':'#c67c29','#5a4b3f':'#8f4d17',
-  '#34755b':'#08a45c','#aa4f43':'#e44328','#446b88':'#0879dc','#dfb943':'#ffda13',
-  '#456a94':'#086af0','#b5584c':'#ec4330','#6495a9':'#008eea','#edc47f':'#ffc623',
-  '#709ba9':'#19b8f3','#4b7e92':'#007bd4','#4c7f93':'#008adf','#ba6851':'#ff6638',
-  '#a2b5b9':'#75ceec','#7f9b9b':'#39b7c3','#829595':'#45a9c4','#95a9a7':'#4cbece',
-  '#88a69a':'#15b981','#567f79':'#039c79','#ac5b4b':'#ef6035'
+ // Selective editorial pigments add daylight and material color without
+ // forcing every surface to full saturation. Unlisted tones remain natural.
+ const editorialPigments={
+  '#b8d3e1':'#98c6dd','#f2e9cb':'#e3eef0','#ede5cf':'#eee1bd','#b9b8a1':'#b8b69c',
+  '#819aa7':'#87afc0','#7a8589':'#668fa8','#596d78':'#426e86','#d3d1bb':'#dedbc6',
+  '#b1ada0':'#d9c49e','#687b82':'#567c90','#d6d1bd':'#e4dbc0','#a7aa9d':'#a5bdad',
+  '#6c8288':'#608b98','#8b9290':'#94aaa9','#65777c':'#688995','#6e8996':'#4b7f9f',
+  '#a7bec6':'#b2d0dc','#3e83aa':'#347fab','#e8c450':'#e6c05e',
+  '#b9b1a0':'#d1c3a4','#8a9290':'#8faaa9','#b5aca0':'#cdbb9e','#7b8280':'#668a91',
+  '#546c79':'#3e718d','#ddd4ba':'#e9dcb9','#74868a':'#7aa2b1','#435e7e':'#37678b',
+  '#a54f49':'#b65d4f','#7c9d8c':'#78ad92','#4d7c69':'#3c8564','#8b9579':'#9caf80',
+  '#c7b193':'#d8bf91','#b49d7e':'#b99c6e','#a88b63':'#c19a61','#786b4c':'#8d7951',
+  '#a27747':'#b58b4b','#6e5a3e':'#80603b','#b79a71':'#c9a872','#967046':'#a67d45',
+  '#caa76e':'#dbc083','#c0a16e':'#cdb47c','#2f6051':'#33795b',
+  '#d3d3b8':'#ded9bb','#b5bda9':'#b7baa1','#8b684e':'#a17b56','#5a4b3f':'#6f5844',
+  '#34755b':'#318263','#aa4f43':'#b96350','#446b88':'#397c9f','#dfb943':'#dfbd61',
+  '#456a94':'#3e75a2','#b5584c':'#c06a55','#6495a9':'#4c9bbb','#edc47f':'#e8c47c',
+  '#709ba9':'#72afc4','#4b7e92':'#327f9f','#4c7f93':'#368ba6','#ba6851':'#c1785c',
+  '#a2b5b9':'#a1bdc6','#7f9b9b':'#79a5aa','#829595':'#80a3ad','#95a9a7':'#8fb7b6',
+  '#88a69a':'#86b09c','#567f79':'#467e71','#ac5b4b':'#b76854'
  };
- const brightenPigment=hex=>{
-  const color=hex.toLowerCase();
-  if(skinPigments.has(color))return color;
-  if(vividPigments[color])return vividPigments[color];
-  const rgb=color.slice(1).match(/../g).map(value=>parseInt(value,16)/255);
-  const high=Math.max(...rgb),low=Math.min(...rgb),delta=high-low;
-  const light=(high+low)/2;
-  if(light>.89)return '#fffdf3';
-  if(delta<.025)return light<.3?'#283b50':'#b6d6ec';
-  let hue=high===rgb[0]?((rgb[1]-rgb[2])/delta)%6:high===rgb[1]?(rgb[2]-rgb[0])/delta+2:(rgb[0]-rgb[1])/delta+4;
-  hue=(hue*60+360)%360;
-  const originalSaturation=delta/(1-Math.abs(2*light-1));
-  const saturation=Math.min(.92,Math.max(hue>=155&&hue<=255?.64:.58,originalSaturation*1.65));
-  const nextLight=Math.min(.84,Math.max(.22,light*1.06+.035));
-  const chroma=(1-Math.abs(2*nextLight-1))*saturation;
-  const cross=chroma*(1-Math.abs((hue/60)%2-1)),offset=nextLight-chroma/2;
-  const channel=hue<60?[chroma,cross,0]:hue<120?[cross,chroma,0]:hue<180?[0,chroma,cross]:hue<240?[0,cross,chroma]:hue<300?[cross,0,chroma]:[chroma,0,cross];
-  const result='#'+channel.map(value=>Math.round((value+offset)*255).toString(16).padStart(2,'0')).join('');
-  vividPigments[color]=result;
-  return result;
- };
+ const recolorPigment=hex=>editorialPigments[hex.toLowerCase()]||hex;
  const R=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
  const P=(d,fill,extra='')=>`<path d="${d}" fill="${fill}" ${extra}/>`;
  const L=(x,y,xx,yy,stroke,width=2,extra='')=>`<path d="M${x} ${y}L${xx} ${yy}" fill="none" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
@@ -289,6 +268,6 @@
   const title=String(description).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
   const view=variant==='support'?'0 0 600 120':'0 0 600 220';
   const drawing=variant==='support'?supportArt[name]:art[name];
-  return `<svg class="scene" viewBox="${view}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Conceptual illustration: ${title}"><title>Conceptual illustration: ${title}</title><defs><linearGradient id="${id}-sky" x2="0" y2="1"><stop stop-color="#b8d3e1"/><stop offset="1" stop-color="#f2e9cb"/></linearGradient><linearGradient id="${id}-wall" x2="0" y2="1"><stop stop-color="#ede5cf"/><stop offset="1" stop-color="#b9b8a1"/></linearGradient></defs>${drawing(id)}</svg>`.replace(/#[\da-f]{6}\b/gi,brightenPigment);
+  return `<svg class="scene" viewBox="${view}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Conceptual illustration: ${title}"><title>Conceptual illustration: ${title}</title><defs><linearGradient id="${id}-sky" x2="0" y2="1"><stop stop-color="#b8d3e1"/><stop offset="1" stop-color="#f2e9cb"/></linearGradient><linearGradient id="${id}-wall" x2="0" y2="1"><stop stop-color="#ede5cf"/><stop offset="1" stop-color="#b9b8a1"/></linearGradient></defs>${drawing(id)}</svg>`.replace(/#[\da-f]{6}\b/gi,recolorPigment);
  };
 })();
