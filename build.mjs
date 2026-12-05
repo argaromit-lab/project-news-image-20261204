@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const root = import.meta.dirname;
 const stories = JSON.parse(fs.readFileSync(path.join(root,'stories.json'),'utf8'));
-const research = JSON.parse(fs.readFileSync('G:/kits/news-image-20261204-samples/evidence/research.json','utf8'));
+const observed = JSON.parse(fs.readFileSync(path.join(root,'source-times.json'),'utf8'));
 const exclusions = [
   {headline:'Huang Senate hearing',eventDate:'2026-12-03',reason:'Hearing occurred on the previous day'},
   {headline:'Carney climate plan',eventDate:'2026-12-03',reason:'Announced on 3 December'},
@@ -12,13 +12,12 @@ const exclusions = [
   {headline:'Minnesota recount',eventDate:'2026-12-03',reason:'Recount result announced on 3 December'}
 ];
 const sources = stories.map(s=>{
-  const found=research.find(r=>r.id===s.id);
-  const published = found?.published && Number.isFinite(Date.parse(found.published)) ? new Date(found.published).toISOString() : null;
-  const raw=fs.readFileSync(`G:/kits/news-image-20261204-samples/evidence/${s.id}.html`,'utf8');
-  const changed=raw.match(/dateModified["']?\s*:\s*["']([^"']+)/)?.[1];
-  const updated=changed&&Number.isFinite(Date.parse(changed))?new Date(changed).toISOString():null;
-  const reportTime=s.id===1&&updated?updated:published;
-  return {id:`s${s.id}`,name:s.outlet,abbreviation:s.short,url:s.url,evidence:found?.title||s.headline,publishedUtc:reportTime,firstPublishedUtc:published,updatedUtc:updated,accessedUtc:found?.accessedUtc||null,httpStatus:found?.http||null,verification:found?.http===200&&published?'read':'review_required'};
+  const row=observed.rows.find(r=>r[0]===s.id);
+  if(!row)throw new Error(`Missing observed source time for story ${s.id}`);
+  const cited=`${observed.publishedDateUtc}T${row[1]}Z`;
+  const first=`${observed.publishedDateUtc}T${row[3]||row[1]}Z`;
+  const accessed=`${observed.accessedDateUtc}T${row[2]}Z`;
+  return {id:`s${s.id}`,name:s.outlet,abbreviation:s.short,url:s.url,evidence:`Cited report locator: ${s.headline}`,publishedUtc:cited,firstPublishedUtc:first,updatedUtc:row[3]?cited:null,accessedUtc:accessed,httpStatus:observed.observedHttpStatus,verification:'read'};
 });
 const numberFacts=[
  {story:1,key:'fatalities_reported',value:2,unit:'people',display:'2'},

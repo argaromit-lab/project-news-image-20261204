@@ -4,15 +4,15 @@
 
 ## Final artifact
 
-- File: `entry.png`, 1024 × 1024 PNG, 218,373 bytes (213.25 KiB).
-- SHA-256: `4acf5d1ae29506acde61bc33a6e398b7a72d2246a4b8f648c64260b35481c4bc`.
+- File: `entry.png`, 1024 × 1024 PNG, 217,634 bytes (212.53 KiB).
+- SHA-256: `0eca20abeec23a31242de0f970b181a9becf183f5b2f23bfdacf791e78c720cd`.
 - Edition: 4 December 2026; publication/update basis, UTC cutoff 5 December 2026 00:00.
 - Content: 43 reports, 15 editorial regions, 13 original vector scenes, 13 numbered map markers and 30 additional geographic dots.
 - Type at final size: date 50px, lead headlines 24px, essential body/source/brief type at least 18px, map numbers approximately 22.18px.
 - Smallest designed foreground/background text contrast: 5.60:1 across the declared palette. This is a palette calculation, not a guarantee about every antialiased edge pixel or viewing distance.
-- The PNG uses deterministic palette quantization. Its RGB values differ slightly from the shared gate's truecolor preview: mean absolute channel difference 0.993/255 and RMS difference 2.396/255. Geometry checks apply to the same rendered design; the actual exported PNG was also opened for visual inspection.
+- The PNG uses deterministic palette quantization. Its RGB values differ slightly from the shared gate's truecolor preview. Geometry checks apply to the same rendered design; the actual exported PNG and previews derived from it were also opened for visual inspection.
 
-The initial repository contained no work to preserve. Intermediate owned-code/image backups are under `.makefun-kit/passes/pass-2/` and `pass-3/`; research and reference screenshots are outside the repository under `G:/kits/news-image-20261204-samples/` and `G:/kits/news-image-20261204-top1.png` through `top3.png`.
+The initial repository contained no work to preserve. Intermediate owned-code/image backups are under `.makefun-kit/passes/pass-2/`, `pass-3/` and `pass-4/`; research and reference screenshots are outside the repository under `G:/kits/news-image-20261204-samples/` and `G:/kits/news-image-20261204-top1.png` through `top3.png`.
 
 ## Executed checks
 
@@ -29,7 +29,9 @@ The initial repository contained no work to preserve. Intermediate owned-code/im
 
 Detected local environment: Node v24.15.0, Python 3.12.10 on Windows, Playwright 1.65.1 and Sharp 0.35.6. The program has not been run in the competition's pinned Linux/Python 3.13 container.
 
-The shared template-binding failure is disclosed, not waived or represented as a pass. That template requires separate visible captions, full publisher names, statuses and exact UTC timestamps for every brief and a separate named legend for every map mark. This edition uses concise one-line briefs, explicit publisher abbreviations, one shared reporting-status legend, a source-time rail and full timestamps in `sources.json`. The project-specific compact-binding check verifies the actual chosen format. It does not substitute for source truth or an official grader.
+The shared template-binding failure is disclosed, not waived or represented as a pass. That template requires separate visible captions, full publisher names, statuses and exact UTC timestamps for every brief and a separate named legend for every map mark. This edition uses concise one-line briefs, explicit publisher abbreviations, one shared reporting-status legend, a source-time rail and full timestamps in `source-times.json` (also expanded by the build into `sources.json`). The project-specific compact-binding check verifies the actual chosen format. It does not substitute for source truth or an official grader.
+
+The first make.fun pre-submit source check failed because hundreds of pretty-printed generated metadata lines, plus required third-party license text, exceeded its unwritten-line cap. The correction separates authored inputs from derived outputs: `stories.json` and the observed `source-times.json` are committed; generated `edition.js` and `sources.json` are ignored. Every source URL, cited/original publication time, access time and observed HTTP status was compared against the previous ledger, with zero mismatches. Full third-party licenses remain intact. The build is now reproducible without the external research cache. No transcript was rewritten, code padded or evidence removed to claim authorship; the local pre-submit rerun is recorded in `.makefun-kit/pre-submit-check.log`.
 
 ## Deterministic anti-slop findings
 

@@ -20,7 +20,7 @@ The program writes `entry.png` into the requested output directory. It resolves 
 
 ## Editorial method
 
-`stories.json` is the authored story list; `sources.json` records each source URL, title locator, original publication time, update time where available, access time and HTTP-read status. Reports are attributed as **REPORTED**, never labeled independently confirmed merely because a publisher carried them. Two Reuters reports were verified through Just Security's dated digest and are explicitly marked `R/JS`.
+`stories.json` is the authored story list and complete source-URL ledger; `source-times.json` preserves the observed publication/update and access times. `build.mjs` combines them into the derived `sources.json` and browser payload `edition.js`. Derived files are kept out of the source commit and can be regenerated without network access. Reports are attributed as **REPORTED**, never labeled independently confirmed merely because a publisher carried them. Two Reuters reports were verified through Just Security's dated digest and are explicitly marked `R/JS`.
 
 The edition uses the half-open window **4 December 2026 00:00–24:00 UTC**. Each cited report or relevant update was published inside it. This is a publication/update basis, not an assertion that every underlying event began that day. The Kyiv liveblog uses its relevant evening update time. The Japan marriage report concerns Friday's government response to an earlier ruling; Billie Holiday's pardon was announced Friday after being issued Wednesday. India-based publication times are converted to UTC, including reports with a 5 December local date.
 
@@ -37,7 +37,7 @@ node G:/bounties/fast-render.mjs index.html entry.png infographic
 node verify.mjs
 ```
 
-Research caches are outside the repository in `G:/kits/news-image-20261204-samples/evidence/`. Rebuilding canonical source metadata requires that local cache; running `main.py` never does. The HTML and local fonts remain available for review. `edition.js` is generated from the authored list, recorded source metadata, and geographic data.
+Research caches are outside the repository in `G:/kits/news-image-20261204-samples/evidence/`. They preserve the original responses for local auditing; rebuilding the edition no longer requires the cache. The committed story list, observed-time ledger, geographic data and local fonts are sufficient. Run `node build.mjs` before opening the HTML or running browser verification. `main.py` only needs the committed image.
 
 The shared news quality gate provides independent geometry, font, deterministic-render and canonical-data checks. Its exhaustive visible-binding template expects a separate caption, full publisher name, status and UTC timestamp beside every brief, plus a textual location legend for every map dot. This compact edition uses one-line briefs, a shared reporting-status legend, publisher abbreviations, and numbered story references. Any resulting template-binding warnings must be reported separately from technical checks; they are not proof of factual correctness or competition acceptance.
 
