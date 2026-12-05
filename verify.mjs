@@ -130,10 +130,10 @@ try{
   if(renderHashes[0]!==renderHashes[1])problems.push('Reload rendering differs');
   fs.writeFileSync(path.join(output,'render-full.png'),first);
   fs.writeFileSync(path.join(output,'render-repeat.png'),second);
-  const final=await sharp(second).resize(1024,1024,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9,palette:false}).toBuffer();
+   const final=await sharp(second).resize(1024,1024,{kernel:sharp.kernel.lanczos3}).toColourspace('srgb').withIccProfile('srgb').png({compressionLevel:9,palette:false}).toBuffer();
  fs.writeFileSync(path.join(root,'entry.png'),final);
  fs.writeFileSync(path.join(output,'final-1024.png'),final);
-   for(const width of [512,300]){const preview=await sharp(final).resize(width,width,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9,palette:false}).toBuffer();fs.writeFileSync(path.join(output,`preview-${width}.png`),preview);fs.writeFileSync(path.join(output,`entry-preview-${width}.png`),preview);}
+    for(const width of [512,300]){const preview=await sharp(final).resize(width,width,{kernel:sharp.kernel.lanczos3}).toColourspace('srgb').withIccProfile('srgb').png({compressionLevel:9,palette:false}).toBuffer();fs.writeFileSync(path.join(output,`preview-${width}.png`),preview);fs.writeFileSync(path.join(output,`entry-preview-${width}.png`),preview);}
 }finally{await browser.close();}
 
 // The shared canonical validator checks source/date/fact references and geographic projection.
@@ -158,7 +158,10 @@ for(let run=1;run<=2;run++){
 const bytes=fs.statSync(path.join(root,'entry.png')).size;
 const metadata=await sharp(path.join(root,'entry.png')).metadata();
 if(bytes>1048576||metadata.width!==1024||metadata.height!==1024||metadata.format!=='png')problems.push('Invalid entry image');
-const report={status:problems.length?'FAIL':'PASS',releaseStatus:'REVIEW_REQUIRED',scope:'Readability edition: local geometry, role-specific typography, data consistency, source bindings and offline program smoke tests. Generic template findings are preserved; not an official competition verdict.',stories:edition.stories.length,regions:new Set(edition.stories.map(s=>s.region)).size,bytes,sha256:hash(fs.readFileSync(path.join(root,'entry.png'))),renderHashes,canonical,dataConsistency,profileLimitations,runtime,browser:{errors,network},audit,problems};
+const pngBytes=fs.readFileSync(path.join(root,'entry.png'));
+const exportColor={space:metadata.space,hasProfile:metadata.hasProfile,iccBytes:metadata.icc?.length||0,palette:metadata.isPalette,bitDepth:pngBytes[24],colorType:pngBytes[25],channels:metadata.channels};
+if(exportColor.space!=='srgb'||!exportColor.hasProfile||exportColor.palette||exportColor.bitDepth!==8||exportColor.colorType!==2||exportColor.channels!==3)problems.push('Export must be PNG-24 RGB with an embedded sRGB profile');
+const report={status:problems.length?'FAIL':'PASS',releaseStatus:'REVIEW_REQUIRED',scope:'Readability edition: local geometry, role-specific typography, data consistency, source bindings and offline program smoke tests. Generic template findings are preserved; not an official competition verdict.',stories:edition.stories.length,regions:new Set(edition.stories.map(s=>s.region)).size,bytes,sha256:hash(pngBytes),renderHashes,exportColor,canonical,dataConsistency,profileLimitations,runtime,browser:{errors,network},audit,problems};
 fs.writeFileSync(path.join(output,'verification.json'),JSON.stringify(report,null,2));
 console.log(JSON.stringify({status:report.status,releaseStatus:report.releaseStatus,stories:report.stories,regions:report.regions,bytes,sha256:report.sha256,deterministic:renderHashes[0]===renderHashes[1],dataConsistency:dataConsistency.status,genericTemplate:canonical.status,profileLimitations,runtime:runtime.map(r=>r.exitCode),problems},null,2));
 if(problems.length)process.exitCode=1;
