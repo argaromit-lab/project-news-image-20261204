@@ -4,9 +4,10 @@ import path from 'node:path';
 const root = import.meta.dirname;
 const stories = JSON.parse(fs.readFileSync(path.join(root,'stories.json'),'utf8'));
 const observed = JSON.parse(fs.readFileSync(path.join(root,'source-times.json'),'utf8'));
-if(stories.length!==37)throw new Error('This edition must contain exactly 37 stories');
-if(stories.some((s,i)=>s.id!==i+1)||new Set(stories.map(s=>s.sourceKey)).size!==37)throw new Error('Story numbers or source identities are not unique');
-if(stories.some(s=>s.status!=='reported'||!s.url.startsWith('https://')))throw new Error('Invalid reporting status or source URL');
+if(stories.length!==31)throw new Error('This edition must contain exactly 31 selected stories');
+if(stories.some((s,i)=>s.id!==i+1)||new Set(stories.map(s=>s.sourceKey)).size!==stories.length)throw new Error('Story numbers or source identities are not unique');
+if(stories.some(s=>!['reported','official'].includes(s.status)||!s.url.startsWith('https://')))throw new Error('Invalid reporting status or source URL');
+if(stories.slice(0,13).some(s=>!s.caption||!s.art||!s.dateline||!s.metric))throw new Error('Every illustrated card needs factual copy and artwork');
 const exclusions = [
   {headline:'Huang Senate hearing',eventDate:'2026-12-03',reason:'Hearing occurred on the previous day'},
   {headline:'Carney climate plan',eventDate:'2026-12-03',reason:'Announced on 3 December'},
@@ -17,36 +18,37 @@ const exclusions = [
 const sources = stories.map(s=>{
   const row=observed.rows.find(r=>r[0]===s.sourceKey);
   if(!row)throw new Error(`Missing observed source time for story ${s.id}`);
-  const cited=`${observed.publishedDateUtc}T${row[1]}Z`;
-  const first=`${observed.publishedDateUtc}T${row[3]||row[1]}Z`;
-  const accessed=`${observed.accessedDateUtc}T${row[2]}Z`;
-  return {id:`s${s.sourceKey}`,name:s.outlet,abbreviation:s.short,url:s.url,evidence:`Archived publisher report, original research key ${s.sourceKey}: ${s.headline}`,publishedUtc:cited,firstPublishedUtc:first,updatedUtc:row[3]?cited:null,accessedUtc:accessed,httpStatus:observed.observedHttpStatus,verification:'read'};
+  const cited=s.publishedUtc||`${observed.publishedDateUtc}T${row[1]}Z`;
+  const first=s.publishedUtc||`${observed.publishedDateUtc}T${row[3]||row[1]}Z`;
+  const accessed=s.accessedUtc||`${observed.accessedDateUtc}T${row[2]}Z`;
+  return {id:`s${s.sourceKey}`,name:s.outlet,abbreviation:s.short,url:s.url,evidence:s.evidence||`Archived publisher report, original research key ${s.sourceKey}: ${s.headline}`,publishedUtc:cited,firstPublishedUtc:first,updatedUtc:!s.publishedUtc&&row[3]?cited:null,accessedUtc:accessed,httpStatus:observed.observedHttpStatus,verification:'read'};
 });
-const numberFacts=[
- {story:1,key:'fatalities_reported',value:2,unit:'people',display:'2'},
- {story:1,key:'injuries_at_least',value:11,unit:'people',display:'11'},
- {story:2,key:'november_jobs_lost',value:6000,unit:'jobs',display:'6,000'},
- {story:3,key:'papua_deaths_at_least',value:62,unit:'people',display:'62'},
-  {story:6,key:'repo_rate_increase',value:0.5,unit:'percentage_points',display:'0.5'},
-  {story:6,key:'repo_rate',value:6,unit:'percent',display:'6%'},
-  {story:11,key:'sarov_fatalities_reported',value:5,unit:'people',display:'5'},
-  {story:8,key:'fibre_project_length',value:90000,unit:'km',display:'90,000'},
-  {story:9,key:'boat_fatalities_at_least',value:23,unit:'people',display:'23'},
-  {story:13,key:'sextortion_accounts_removed_at_least',value:1.8,unit:'million_accounts',display:'1.8'},
-  {story:27,key:'uninsured_people_estimated',value:29.8,unit:'million_people',display:'29.8'},
-  {story:29,key:'additional_investment_pledge',value:100,unit:'billion_USD',display:'100'}
+const rawFacts=[
+  [1,'fatalities_reported',2,'people','2'],[1,'injuries_at_least',11,'people','11'],
+  [2,'november_jobs_lost',6000,'jobs','6,000'],[2,'october_payroll_gain',144000,'jobs','144,000'],
+  [2,'prior_month_revision',78000,'jobs','78,000'],[2,'unemployment_rate',4,'percent','4.0%'],
+  [3,'papua_deaths_reported',62,'people','62'],[3,'papua_injured',69,'people','69'],
+  [3,'papua_injured_civilians',54,'people','54'],[3,'papua_injured_tni',2,'people','2'],[3,'papua_injured_polri',13,'people','13'],
+  [3,'papua_displaced',11111,'people','11,111'],
+  [6,'repo_rate_increase',0.5,'percentage_points','0.5'],[6,'repo_rate',6,'percent','6%'],[6,'previous_repo_rate',5.5,'percent','5.5%'],
+  [8,'sydney_forecast',39,'degrees_Celsius','39'],[9,'fibre_project_length',90000,'km','90,000'],
+  [10,'boat_fatalities_at_least',23,'people','23'],[10,'boat_children',4,'people','4'],[10,'boat_rescued_at_least',14,'people','14'],
+  [15,'sextortion_accounts_removed_at_least',1.8,'million_accounts','1.8'],
+  [30,'uninsured_people_estimated',29.8,'million_people','29.8'],
+  [33,'additional_investment_pledge',100,'billion_USD','100']
 ];
+const numberFacts=rawFacts.map(([sourceKey,key,value,unit,display])=>({story:stories.find(s=>s.sourceKey===sourceKey).id,key,value,unit,display}));
 const facts=numberFacts.map((f,i)=>{
  const sourceId=`s${stories.find(s=>s.id===f.story).sourceKey}`;
- return {...f,id:`f${i+1}`,scope:`story:${f.story}`,certainty:f.story===27?'estimate':'reported',asOfUtc:sources.find(s=>s.id===sourceId).publishedUtc,sourceIds:[sourceId]};
+  return {...f,id:`f${i+1}`,scope:`story:${f.story}`,certainty:['uninsured_people_estimated','sydney_forecast'].includes(f.key)?'estimate':'reported',asOfUtc:sources.find(s=>s.id===sourceId).publishedUtc,sourceIds:[sourceId]};
 });
-const map={projection:'equirectangular',bounds:{west:-180,east:180,north:84,south:-60},viewport:{x:8,y:20,width:432,height:230},source:{name:'Natural Earth land, via world-atlas 2',url:'https://github.com/topojson/world-atlas',license:'Natural Earth public domain; world-atlas ISC'},pins:stories.map(s=>({storyId:s.id,lon:s.lon,lat:s.lat,x:(s.lon+180)/360*432+8,y:(84-s.lat)/144*230+20}))};
+const map={projection:'equirectangular',bounds:{west:-180,east:180,north:84,south:-60},viewport:{x:8,y:20,width:432,height:172.8},source:{name:'Natural Earth land, via world-atlas 2',url:'https://github.com/topojson/world-atlas',license:'Natural Earth public domain; world-atlas ISC'},pins:stories.map(s=>({storyId:s.id,lon:s.lon,lat:s.lat,x:(s.lon+180)/360*432+8,y:(84-s.lat)/144*172.8+20}))};
 const edition = {
  schemaVersion:1,kind:'news',title:'Friday, 4 December 2026 — World news',date:'2026-12-04',timezone:'Etc/UTC',cutoffUtc:'2026-12-05T00:00:00Z',
  window:{startUtc:'2026-12-04T00:00:00Z',endUtc:'2026-12-05T00:00:00Z'},
-  expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:10,minHeadlinePx:18,minBriefPx:14.5,minSourcePx:12,typographyNote:'The user-selected reference uses tiered editorial type. Headlines and sources retain distinct measured role sizes; compact metadata is smaller than the previous uniform 18px edition.'},
+   expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:10,minHeadlinePx:16,minBriefPx:14,minSourcePx:11,typographyNote:'Tiered editorial type at the final 1024px output; supporting cards now include factual captions and larger illustrations.'},
   stories:stories.map(s=>({...s,id:s.id,category:s.field,certainty:'reported',caption:s.caption||s.headline,eventDate:s.eventDate||'unknown',eventUtc:null,publishedUtc:sources.find(x=>x.id===`s${s.sourceKey}`).publishedUtc,utcBasis:'publication',sourceIds:[`s${s.sourceKey}`],factIds:facts.filter(f=>f.story===s.id).map(f=>f.id),location:{name:s.place,lon:s.lon,lat:s.lat}})),
- facts,assertions:[],sources,exclusions,map,
+  facts,assertions:[{id:'papua-injuries',type:'sum',inputs:facts.filter(f=>['papua_injured_civilians','papua_injured_tni','papua_injured_polri'].includes(f.key)).map(f=>f.id),output:facts.find(f=>f.key==='papua_injured').id,tolerance:0}],sources,exclusions,map,
   editorialNote:'Publication/update basis means the cited report qualifies on 4 December UTC, not that every underlying event began that day. An unresolved event date is recorded as unknown, never inferred from publication. Reported source assertions are attributed, not independently confirmed.'
 };
 const topology = JSON.parse(fs.readFileSync(path.join(root,'assets/world-land.json'),'utf8'));

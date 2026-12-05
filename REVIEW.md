@@ -1,4 +1,24 @@
-# Current professional palette and text fit — 5 December 2026
+# Current editorial upgrade — 5 December 2026
+
+The user authorized implementation of the audit against the supplied 3 December winner screenshot. The retained candidate has 31 selected stories across 15 editorial regions: three leads, ten illustrated supporting cards with factual captions, and eighteen briefs. Its original professional blue/white identity is retained. Supporting pictures are 62px instead of 38px; the masthead is 104px instead of 116px. All thirteen current scenes are original, story-specific SVGs. The BLS payroll chart has a zero baseline and one common scale.
+
+Artifact: `entry.png`, 1024×1024 PNG, **199,050 bytes**, SHA-256 `f6c894c6e07e4ead73beec727f3d72b387df492e053ad6c59d98a73c12e4f3f3`. The H0 backup is `.makefun-kit/editorial-upgrade/h0/source/`; all three candidates, stress reports and complete critic logs are under `.makefun-kit/editorial-upgrade/`.
+
+The Papua contradiction was resolved against a fresh official Polri release: 62 reported deaths in Papua; 69 injuries with the 54+2+13 breakdown; 11,111 displaced. The card attributes the police, and OFFICIAL means a primary statement, not independent confirmation. A fresh BLS release replaces the US secondary source; November payrolls were essentially unchanged at -6,000 and October's revised comparison is +144,000. Forecasts, pledges, experimental trials and unconfirmed causes remain explicitly qualified. Source independence and first-report timing are not comprehensively verified; some briefs and the gradual vaccine report still need editorial signoff.
+
+`node build.mjs`, `node verify.mjs` and `node .makefun-kit/editorial-upgrade/harness.cjs h3`: reference-format/data consistency/stress **PASS**; all thirteen captions and status labels bound; all 31 sources bound; no measured text/SVG clipping, overlap, pin collision or browser/network errors; fonts loaded; chart values/scale checked; two equal renders; two equal offline outputs. Seven malformed-data fixtures were rejected. Longest map leader is 10.46px, compared with 33.49px at H0. The exact 1024/512/300 exports were opened. At 300px full briefs and source text are not readable.
+
+The final contrast check measured 186 HTML text/background pairs: minimum 5.03:1, zero pairs below 4.5:1. Decorative SVG artwork is outside that text-pair check; SVG text bounds, type sizes and chart geometry are checked separately by the verifier.
+
+Anti-slop: PASS, severity 0, zero gating findings, one retained `overused-font-stack` advisory (Inter), zero external stylesheets. This is a deterministic markup check, not a visual quality score.
+
+Three bounded upgrade passes were completed. H1 restored context and space; H2 supplied event/data illustrations; H3 improved geographic scale, leader lengths and label contrast. Local critics were inconsistent: Groq scores H0/H1/H2/H3 = 12/12/32/12; Gemini H1/H2/H3 = 48/88/48. Several comments demonstrably misdescribe the colored artifact as monochrome or say OFFICIAL labels are absent. Their thumbnail-density and repeated-building concerns remain useful. Mistral had no live vision model matching the official pricing table. No critic threshold above 90 and no official judge grade is claimed. H3 is retained for its directly measured geographic/contrast improvement; H2 remains available as the critic-preferred alternative.
+
+Four editorial/design/art/judge perspectives were reviewed sequentially by the same operator, not four independent reviewers. They found no unresolved source/ID/number-binding defect in the tested material, but identified incomplete first-report verification, small source text at reduced sizes, residual map density and subjective competitive uncertainty. Release remains **REVIEW_REQUIRED**. The generic uniform 18px template still fails and is preserved separately. No push or submission occurred.
+
+---
+
+# Historical professional palette and text fit — 5 December 2026
 
 The user's correction rejects the previous electric palette. The current image uses editorial blue `#245b80`, white reading panels, brick-red `#b64034` fact accents, subtle gray-blue reporting labels and natural illustration materials. The automatic minimum-saturation transform was removed; selected scene pigments now receive moderate adjustments. The map and date rail are quieter. Illustration mean HSV saturation is 29.9%, compared with the rejected version's 58.7%; these are descriptive pixel statistics, not design scores.
 

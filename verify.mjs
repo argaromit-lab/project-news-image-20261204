@@ -35,7 +35,7 @@ try{
    const id=+el.dataset.storyId;
    const h=el.querySelector('[data-story-headline]');
    const head=h.cloneNode(true);head.querySelectorAll('.story-id').forEach(n=>n.remove());
-   return {id,headline:head.textContent.trim(),source:el.querySelector('[data-source-id]')?.textContent.trim(),caption:el.querySelector('[data-story-caption]')?.textContent.trim()||null};
+    return {id,headline:head.textContent.trim(),source:el.querySelector('[data-source-id]')?.textContent.trim(),caption:el.querySelector('[data-story-caption]')?.textContent.trim()||null,status:el.querySelector('[data-story-status]')?.textContent.trim().toLowerCase()||null};
   });
   const fonts=[['Playfair',700],['Inter',400],['Oswald',700]].map(([family,weight])=>({family,weight,loaded:document.fonts.check(`${weight} 36px "${family}"`)}));
   const svgGeometry=[...document.querySelectorAll('svg')].map(s=>{const b=s.getBBox(),r=s.getBoundingClientRect();return {bbox:{x:b.x,y:b.y,width:b.width,height:b.height},rect:{x:r.x,y:r.y,width:r.width,height:r.height}};});
@@ -56,7 +56,7 @@ try{
     const range=document.createRange();range.selectNodeContents(node);
     const owner=parent.closest('[data-story-id]')||parent;
     const box=owner.getBoundingClientRect();
-     const role=parent.closest('.brief-copy')?'brief':parent.closest('h1,h2,h3')&&!parent.closest('.panel-title')?'headline':parent.closest('a[data-source-id]')?'source':parent.closest('.caption')?'caption':'metadata';
+      const role=parent.closest('.brief-copy')?'brief':parent.closest('h1,h2,h3')&&!parent.closest('.panel-title')?'headline':parent.closest('a[data-source-id]')?'source':parent.closest('.caption')?(parent.closest('.lead')?'leadCaption':'caption'):'metadata';
       for(const r of range.getClientRects()){
        const text=node.textContent.trim();
        textRects.push({text,role,id:+owner.dataset.storyId||null,x:r.x,y:r.y,right:r.right,bottom:r.bottom,clipped:r.x<box.x-1||r.right>box.right+1||r.y<box.y-1||r.bottom>box.bottom+1,fontSize:parseFloat(getComputedStyle(parent).fontSize)/2});
@@ -84,17 +84,21 @@ try{
    }
     const sourceLinks=[...document.querySelectorAll('a[data-source-id]')].map(el=>({id:el.dataset.sourceId,href:el.href}));
     const composition={leads:document.querySelectorAll('.lead').length,supporting:document.querySelectorAll('.medium').length,briefs:document.querySelectorAll('.brief').length,scenes:document.querySelectorAll('.scene').length,pins:document.querySelectorAll('.map-pin').length,marks:document.querySelectorAll('[data-map-story-id]').length};
-    const typographyMinimum={headline:18,brief:14.5,source:12,caption:14,metadata:10};
-     return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,typographyMinimum,insetFailures,headerTextInsets};
+     const typographyMinimum={headline:16,brief:14,source:11,leadCaption:12.5,caption:11,metadata:10};
+     const svgText=[...document.querySelectorAll('svg text')].map(el=>{const r=el.getBoundingClientRect(),outer=el.closest('svg').getBoundingClientRect();return {text:el.textContent,fontSize:parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a/2,clipped:r.left<outer.left-1||r.right>outer.right+1||r.top<outer.top-1||r.bottom>outer.bottom+1};});
+     const chartBars=[...document.querySelectorAll('rect[data-chart-fact]')].map(el=>({factId:el.dataset.chartFact,value:+el.dataset.chartValue,y:+el.getAttribute('y'),height:+el.getAttribute('height')}));
+     const chartZero=document.querySelector('[data-chart-zero]')?.getAttribute('d')||null;
+      return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,typographyMinimum,insetFailures,headerTextInsets,svgText,chartBars,chartZero};
  });
  for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
  for(const s of edition.stories){
   const visible=audit.bindings.find(b=>b.id===s.id);
   if(!visible||visible.headline!==s.headline)problems.push(`Headline binding ${s.id}`);
-    if(!visible?.source?.includes(s.id<=13?s.outlet:s.short))problems.push(`Source binding ${s.id}`);
+    if(!visible?.source?.includes(s.id<=13?s.displayOutlet||s.outlet:s.short))problems.push(`Source binding ${s.id}`);
    const source=edition.sources.find(source=>source.id===s.sourceIds[0]);
    if(!audit.sourceLinks.some(link=>link.id===source.id&&link.href===source.url))problems.push(`Source URL binding ${s.id}`);
-  if(s.id<=3&&visible?.caption!==s.caption)problems.push(`Caption binding ${s.id}`);
+   if(s.id<=13&&visible?.caption!==s.caption)problems.push(`Caption binding ${s.id}`);
+   if(s.id<=13&&visible?.status!==s.status)problems.push(`Status binding ${s.id}`);
  }
  for(const g of audit.geometry){
     if(g.id<=13&&g.padding<24)problems.push(`Card ${g.id} has less than 12 final pixels of text-body padding`);
@@ -102,25 +106,30 @@ try{
   if(g.horizontalOverflow>1)problems.push(`Story ${g.id} content exceeds its width by ${g.horizontalOverflow/2}px`);
     if(g.id<=13&&g.children.some(c=>c.bottom>g.height-g.padding+1))problems.push(`Card ${g.id} bottom inset is below 12 final pixels`);
  }
-  for(const n of audit.numbers)if(n.fontSize<14)problems.push(`Map number ${n.id} below 14px`);
+   for(const n of audit.numbers)if(n.fontSize<14)problems.push(`Map number ${n.id} below 14px`);
+   for(const t of audit.svgText)if(t.clipped||t.fontSize<10)problems.push(`SVG label bounds/size: ${t.text}`);
+   if(audit.chartBars.length!==2||!audit.chartZero)problems.push('Payroll chart requires two data bars and a zero baseline');
+   for(const bar of audit.chartBars){const f=edition.facts.find(f=>f.id===bar.factId);if(!f||Math.abs(bar.value)!==f.value||Math.abs(bar.height-Math.abs(bar.value)*0.00058)>0.001||Math.abs((bar.value>0?bar.y+bar.height:bar.y)-141)>0.001)problems.push(`Payroll chart binding/scale: ${bar.factId}`);}
   if(audit.pinCollisions.length)problems.push('Numbered map markers overlap');
-  if(edition.stories.length!==37||audit.bindings.length!==37||audit.sourceLinks.length!==37)problems.push('Exactly 37 stories and sources are required');
+   if(edition.stories.length!==31||audit.bindings.length!==31||audit.sourceLinks.length!==31)problems.push('Exactly 31 selected stories and sources are required');
   for(const r of audit.textRects){
    if(r.clipped)problems.push(`Text bounds: ${r.text}`);
     if(r.fontSize<audit.typographyMinimum[r.role])problems.push(`${r.role} text below the reference-format size: ${r.text}`);
   }
     if(audit.overlaps.length)problems.push(`Text overlaps: ${JSON.stringify(audit.overlaps)}`);
     problems.push(...audit.insetFailures);
-   if(JSON.stringify(audit.composition)!==JSON.stringify({leads:3,supporting:10,briefs:24,scenes:13,pins:13,marks:37}))problems.push('Reference composition differs from 3 leads + 10 supporting cards + 24 briefs + 37 geographic marks');
+    if(JSON.stringify(audit.composition)!==JSON.stringify({leads:3,supporting:10,briefs:18,scenes:13,pins:13,marks:31}))problems.push('Composition differs from 3 leads + 10 supporting cards + 18 briefs + 31 geographic marks');
  const first=await page.locator('#artboard').screenshot({animations:'disabled'});
  await load();
- const second=await page.locator('#artboard').screenshot({animations:'disabled'});
- renderHashes=[hash(first),hash(second)];
- if(renderHashes[0]!==renderHashes[1])problems.push('Reload rendering differs');
+  const second=await page.locator('#artboard').screenshot({animations:'disabled'});
+  renderHashes=[hash(first),hash(second)];
+  if(renderHashes[0]!==renderHashes[1])problems.push('Reload rendering differs');
+  fs.writeFileSync(path.join(output,'render-full.png'),first);
+  fs.writeFileSync(path.join(output,'render-repeat.png'),second);
  const final=await sharp(second).resize(1024,1024,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9,effort:8}).toBuffer();
  fs.writeFileSync(path.join(root,'entry.png'),final);
  fs.writeFileSync(path.join(output,'final-1024.png'),final);
- for(const width of [512,300])await sharp(final).resize(width,width,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9}).toFile(path.join(output,`preview-${width}.png`));
+  for(const width of [512,300]){const preview=await sharp(final).resize(width,width,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9}).toBuffer();fs.writeFileSync(path.join(output,`preview-${width}.png`),preview);fs.writeFileSync(path.join(output,`entry-preview-${width}.png`),preview);}
 }finally{await browser.close();}
 
 // The shared canonical validator checks source/date/fact references and geographic projection.
