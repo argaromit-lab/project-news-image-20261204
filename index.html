@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Friday, 4 December 2026 · World news</title>
+<style>
+@font-face{font-family:Playfair;src:url(fonts/PlayfairDisplay-Bold.ttf);font-weight:700}
+@font-face{font-family:Oswald;src:url(fonts/Oswald-Bold.ttf);font-weight:700;ascent-override:100%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:Inter;src:url(fonts/Inter-Regular.ttf);font-weight:400}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff9e9;color:#161616}
+body{font-family:Inter,Arial,sans-serif;line-height:1.3}
+#artboard{width:2048px;height:2048px;padding:32px;background:#fff9e9;display:grid;grid-template-rows:120px 84px 48px 440px 44px 528px 48px 520px 152px}
+h1,h2,h3,p{margin:0}h1{font:700 100px/1.25 Playfair,Georgia,serif;white-space:nowrap}
+.masthead{border-bottom:4px solid #161616;display:grid;grid-template-columns:3fr 2fr;column-gap:24px;align-items:center}
+.masthead p{font-size:36px;line-height:1.25;font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:2px solid #161616;align-items:stretch}
+.kpi{display:flex; align-items:center; justify-content:center; gap:14px; background:#fff; font-size:36px; line-height:1.25}
+.kpi:last-child{border-right:0}.kpi strong{font:700 56px/1.25 Oswald,sans-serif}.kpi:nth-child(2n){background:#fff0b8}
+.timeline{display:flex; align-items:center; justify-content:space-between; background:#ffe0ca; padding:0 16px; font:700 36px/1.25 Oswald,sans-serif}
+.leads{display:grid;grid-template-columns:repeat(4,1fr)}
+.story{padding:24px;position:relative;border-right:2px solid #b8ac93;display:flex;flex-direction:column;min-width:0}
+.story:last-child{border-right:0}.lead{gap:3px}.theme-economy{background:#cfeaff}.theme-conflict{background:#ffd5c3}.theme-politics{background:#ffe68a}.theme-health{background:#bdebd6}
+.story-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 36px/1.25 Oswald,sans-serif}
+.story-id{color:#a51b22}.status{font-family:Inter,Arial,sans-serif;font-size:36px;line-height:1.25;color:#161616}
+.scene{height:72px;flex-shrink:0;width:100%;display:block;margin:1px 0 3px}
+.lead h2{font:700 48px/1.25 Playfair,Georgia,serif;letter-spacing:-.5px}
+.lead .caption{font-size:36px;line-height:1.25}
+.source{font:400 36px/1.25 Inter,Arial,sans-serif;margin-top:auto;white-space:nowrap;color:#283c4b}
+.map-panel{padding:24px;background:#d9f2ee;display:flex;flex-direction:column;gap:8px}
+.map-panel h2{font:700 40px/1.25 Oswald,sans-serif}.map-panel svg{height:270px;width:100%;display:block}
+.map-panel p{font:400 36px/1.25 Inter,Arial,sans-serif}.map-panel .map-key{font:700 36px/1.25 Oswald,sans-serif}
+.section-title{display:flex; align-items:center; justify-content:space-between; font:700 36px/1.25 Oswald,sans-serif; padding:0 12px; background:#fff9e9}
+.mediums{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,264px)}
+.medium{padding:24px;gap:6px}
+.medium:nth-child(5n){border-right:0}
+.medium .scene{height:68px;margin:0}.medium h3{font:700 36px/1.25 Oswald,sans-serif;min-height:90px}.medium .source{font-family:Oswald,sans-serif;font-weight:700;font-size:36px}
+.briefs{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(10,52px);grid-auto-flow:column;column-gap:24px;padding:0 12px;background:#fffdf6}
+.brief{display:flex;align-items:center;gap:10px;white-space:nowrap;border-bottom:1px solid #c7baa0;font:700 36px/1.25 Oswald,sans-serif;min-width:0}
+.brief .story-id{min-width:36px}.brief .brief-copy{white-space:nowrap}.brief .outlet{color:#2e4553;white-space:nowrap}
+.footer{padding:7px 12px; background:#fff4e8; display:flex; flex-direction:column; justify-content:space-around; font:700 36px/1.25 Oswald,sans-serif}
+.footer .legend{font-family:Oswald,sans-serif}.date-check{color:#891820}.footer p{white-space:nowrap}
+svg{overflow:visible}.land{fill:#fffdf4;stroke:#548b83;stroke-width:1}.map-line{stroke:#283c4b;stroke-width:1.5;fill:none}.map-pin{fill:#b21e29;stroke:#fffdf6;stroke-width:2}.map-number{font:700 46px Oswald,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+</style>
+<style id="gesso-text-wrap">h1,h2,h3{text-wrap:balance}p,li,figcaption,blockquote{text-wrap:pretty}</style>
+<style id="gesso-font-smoothing">html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}</style>
+</head>
+<body>
+<main id="artboard" data-infographic-canvas data-essential>
+  <header class="masthead">
+    <h1>Friday, 4 December 2026</h1>
+    <p>Kyiv struck again · US jobs fall · Papua's toll rises</p>
+  </header>
+  <div class="kpis" id="kpis"></div>
+  <div class="timeline" id="timeline"></div>
+  <section class="leads" id="leads" aria-label="Three lead reports and a world map"></section>
+  <div class="section-title"><span>10 MORE DEVELOPMENTS</span><span>Blue: economy · Gold: politics · Mint: health/climate · Coral: conflict</span></div>
+  <section class="mediums" id="mediums" aria-label="Ten illustrated reports"></section>
+  <div class="section-title"><span>AROUND THE WORLD · 30 MORE REPORTS</span><span>Times: source publication or update (UTC)</span></div>
+  <section class="briefs" id="briefs" aria-label="Thirty short reports"></section>
+  <footer class="footer">
+    <p class="date-check">DATE CHECK · Left out: 3 Dec Huang hearing, Carney plan, UK steel charges, Haiti raid report, Minnesota recount.</p>
+    <p class="legend">REPORTED = attributed reporting · AJ Al Jazeera · F24 France 24 · DW Deutsche Welle · R/JS Reuters via Just Security</p>
+    <p>SMF Semafor · AP Associated Press · TOI Times of India · BBC · CBS · Dates checked in UTC · Links: sources.json</p>
+  </footer>
+</main>
+<script src="edition.js"></script>
+<script src="visuals.js"></script>
+<script src="layout.js"></script>
+</body>
+</html>

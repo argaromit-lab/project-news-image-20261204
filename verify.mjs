@@ -1,0 +1,96 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const root=import.meta.dirname;
+const require=createRequire('G:/bounties/fast-render.mjs');
+const {chromium}=require('playwright');
+const sharp=require('sharp');
+const output=path.join(root,'artifacts/news-qa');
+fs.mkdirSync(output,{recursive:true});
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--font-render-hinting=none']});
+const problems=[],errors=[],network=[];
+let edition,audit,renderHashes;
+try{
+ const page=await browser.newPage({viewport:{width:2048,height:2048},deviceScaleFactor:1});
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ page.on('requestfailed',r=>network.push(r.url()));
+ const load=async()=>{await page.goto(pathToFileURL(path.join(root,'index.html')).href,{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready);};
+ await load();
+ edition=await page.evaluate(()=>window.NEWS_EDITION);
+ audit=await page.evaluate(()=>{
+  const stories=[...document.querySelectorAll('[data-story-id]')];
+  const geometry=stories.map(el=>{
+   const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+   const children=[...el.children].map(child=>{const c=child.getBoundingClientRect();return {tag:child.tagName,top:c.top-r.top,bottom:c.bottom-r.top,right:c.right-r.left};});
+   return {id:+el.dataset.storyId,width:r.width,height:r.height,padding:parseFloat(cs.paddingLeft),scrollOverflow:el.scrollHeight-el.clientHeight,horizontalOverflow:el.scrollWidth-el.clientWidth,children};
+  });
+  const bindings=stories.map(el=>{
+   const id=+el.dataset.storyId;
+   const h=el.querySelector('[data-story-headline]');
+   const head=h.cloneNode(true);head.querySelectorAll('.story-id').forEach(n=>n.remove());
+   return {id,headline:head.textContent.trim(),source:el.querySelector('[data-source-id]')?.textContent.trim(),caption:el.querySelector('[data-story-caption]')?.textContent.trim()||null};
+  });
+  const fonts=[['Playfair',700],['Inter',400],['Oswald',700]].map(([family,weight])=>({family,weight,loaded:document.fonts.check(`${weight} 36px "${family}"`)}));
+  const svgGeometry=[...document.querySelectorAll('svg')].map(s=>{const b=s.getBBox(),r=s.getBoundingClientRect();return {bbox:{x:b.x,y:b.y,width:b.width,height:b.height},rect:{x:r.x,y:r.y,width:r.width,height:r.height}};});
+  const numbers=[...document.querySelectorAll('.map-number')].map(el=>({id:+el.textContent,fontSize:parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a/2}));
+  const marks=[...document.querySelectorAll('.map-pin')].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};});
+  const pinCollisions=[];
+  for(let i=0;i<marks.length;i++)for(let j=i+1;j<marks.length;j++){
+   const a=marks[i],b=marks[j];
+   if(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)<(a.w+b.w)/2-0.5)pinCollisions.push([i+1,j+1]);
+  }
+  return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions};
+ });
+ for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
+ for(const s of edition.stories){
+  const visible=audit.bindings.find(b=>b.id===s.id);
+  if(!visible||visible.headline!==s.headline)problems.push(`Headline binding ${s.id}`);
+  if(!visible?.source?.includes(s.short))problems.push(`Source binding ${s.id}`);
+  if(s.id<=3&&visible?.caption!==s.caption)problems.push(`Caption binding ${s.id}`);
+ }
+ for(const g of audit.geometry){
+  if(g.id<=13&&g.padding<24)problems.push(`Card ${g.id} has less than 12 final pixels of padding`);
+  if(g.scrollOverflow>1)problems.push(`Card ${g.id} content exceeds its height by ${g.scrollOverflow/2}px`);
+  if(g.horizontalOverflow>1)problems.push(`Story ${g.id} content exceeds its width by ${g.horizontalOverflow/2}px`);
+  if(g.id<=13&&g.children.some(c=>c.bottom>g.height-g.padding+1))problems.push(`Card ${g.id} bottom inset is below 12 final pixels`);
+ }
+ for(const n of audit.numbers)if(n.fontSize<18)problems.push(`Map number ${n.id} below 18px`);
+ if(audit.pinCollisions.length)problems.push('Numbered map markers overlap');
+ const first=await page.locator('#artboard').screenshot({animations:'disabled'});
+ await load();
+ const second=await page.locator('#artboard').screenshot({animations:'disabled'});
+ renderHashes=[hash(first),hash(second)];
+ if(renderHashes[0]!==renderHashes[1])problems.push('Reload rendering differs');
+ const final=await sharp(second).resize(1024,1024,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9,effort:8}).toBuffer();
+ fs.writeFileSync(path.join(root,'entry.png'),final);
+ fs.writeFileSync(path.join(output,'final-1024.png'),final);
+ for(const width of [512,300])await sharp(final).resize(width,width,{kernel:sharp.kernel.lanczos3}).png({compressionLevel:9}).toFile(path.join(output,`preview-${width}.png`));
+}finally{await browser.close();}
+
+// The shared canonical validator checks source/date/fact references and geographic projection.
+const validator=await import(pathToFileURL(path.join(process.env.USERPROFILE,'.config/opencode/scripts/lib/news-infographic-data.mjs')).href);
+const canonical=validator.validateEdition(edition);
+for(const f of canonical.failures)problems.push(`${f.code}: ${f.detail}`);
+if(errors.length||network.length)problems.push('Browser errors or failed assets');
+const runtime=[];
+for(let run=1;run<=2;run++){
+ const folder=path.join(output,`runtime-${run}`);fs.mkdirSync(folder,{recursive:true});
+ const child=spawnSync('python',['-P','-s',path.join(root,'main.py')],{cwd:folder,env:{...process.env,MAKEFUN_OUTPUT_DIR:folder},encoding:'utf8',timeout:60000});
+ const p=path.join(folder,'entry.png');
+ const sha=fs.existsSync(p)?hash(fs.readFileSync(p)):null;
+ runtime.push({run,exitCode:child.status,sha256:sha,stderr:child.stderr});
+ if(child.status!==0||sha!==hash(fs.readFileSync(path.join(root,'entry.png'))))problems.push(`Runtime run ${run} failed or changed the PNG`);
+}
+const bytes=fs.statSync(path.join(root,'entry.png')).size;
+const metadata=await sharp(path.join(root,'entry.png')).metadata();
+if(bytes>1048576||metadata.width!==1024||metadata.height!==1024||metadata.format!=='png')problems.push('Invalid entry image');
+const report={status:problems.length?'FAIL':'PASS',scope:'Local rendering, canonical data consistency, compact visible bindings and offline program smoke tests; not an official competition verdict',stories:edition.stories.length,regions:new Set(edition.stories.map(s=>s.region)).size,bytes,sha256:hash(fs.readFileSync(path.join(root,'entry.png'))),renderHashes,canonical,runtime,browser:{errors,network},audit,problems};
+fs.writeFileSync(path.join(output,'verification.json'),JSON.stringify(report,null,2));
+console.log(JSON.stringify({status:report.status,stories:report.stories,regions:report.regions,bytes,sha256:report.sha256,deterministic:renderHashes[0]===renderHashes[1],canonical:canonical.status,runtime:runtime.map(r=>r.exitCode),problems},null,2));
+if(problems.length)process.exitCode=1;

@@ -1,0 +1,11 @@
+# Asset provenance
+
+- `visuals.js`: thirteen original event-specific vector drawings authored during this session. No news photographs or competitor images appear in the deliverable.
+- `assets/world-land.json`: Natural Earth 1:110m land data, distributed by world-atlas 2.0.2. Source: https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json. Geographic data: public domain. Packaging: ISC, https://github.com/topojson/world-atlas/blob/master/LICENSE.
+- `fonts/PlayfairDisplay-Bold.ttf`: Playfair Display, SIL Open Font License 1.1.
+- `fonts/Oswald-Bold.ttf`: Oswald, SIL Open Font License 1.1.
+- `fonts/Inter-Regular.ttf`: Inter, SIL Open Font License 1.1.
+
+The font binaries were already installed in the shared local font library. Their license texts are shipped alongside them. Unused font binaries are not needed for this edition.
+
+The submission program uses the committed PNG only. Build-time packages are not runtime dependencies.
