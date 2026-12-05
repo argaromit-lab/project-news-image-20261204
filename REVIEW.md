@@ -1,4 +1,19 @@
-# Current reference-format edition — 5 December 2026
+# Current bright palette — 5 December 2026
+
+The user's request changes the approved format's colors to brighter, stronger hues. Header and navigation now use bright blue `#0963e6`; cards are white, red callouts are more vivid, reporting labels use amber with dark text, and the illustrations/map use clear blue water, stronger greens and warm yellow highlights. SVG pigments are recolored during generation; natural skin tones and all original geometry are preserved.
+
+Artifact: `entry.png`, 1024×1024 PNG, **179,728 bytes**, SHA-256 `7bf3b0c859b0736080acc601014579b9c16347356803206072a70b0e5822233a`. Prior palette backup: `.makefun-kit/bright-palette/H0/`. Modified source: `index.html`, `visuals.js`; documentation: `README.md`, `DESIGN.md` and this review.
+
+- `node verify.mjs`: reference-format PASS, source/date/fact consistency PASS, deterministic fresh renders, both offline outputs identical, no overlap/clipping or browser/network errors. The previously documented generic 18px template failure remains; no stronger release status is claimed.
+- `node .makefun-kit/bright-palette/audit.mjs`: exact equality of all story geometry, actual text rectangles and source links against the preceding edition. **207 actual text/background pairs** including map labels meet their contrast thresholds; minimum **4.61:1**. The illustration pixels' mean HSV saturation rose from 22.3% to 58.7%, confirming the requested color increase without representing a visual-quality score.
+- The actual 1024/512/300 images were opened and inspected. All 37 selected stories, publication times, source identity, layout and font sizes are preserved. Small previews remain composition previews.
+- Anti-slop PASS: severity 0, zero gating findings, one retained `overused-font-stack` advisory and zero external stylesheets. No automated fixes were needed in this palette pass.
+
+This narrow palette revision was verified directly against the preceding validated format; no new fact verification, external critic approval, official judge score, push or submission is claimed. The previously submitted snapshot remains separate.
+
+---
+
+# Historical reference-format edition — 5 December 2026
 
 The latest user screenshot (`screenshot-20261205T031238344Z-915629b0.png`) pins this format and supersedes the earlier plain-paper layout. Its earlier-day news and artwork are not copied. This is a local revision of the previously submitted entry, not a replacement submission.
 
