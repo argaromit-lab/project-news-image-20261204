@@ -88,9 +88,12 @@ try{
      const svgText=[...document.querySelectorAll('svg text')].map(el=>{const r=el.getBoundingClientRect(),outer=el.closest('svg').getBoundingClientRect();return {text:el.textContent,fontSize:parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a/2,clipped:r.left<outer.left-1||r.right>outer.right+1||r.top<outer.top-1||r.bottom>outer.bottom+1};});
      const chartBars=[...document.querySelectorAll('rect[data-chart-fact]')].map(el=>({factId:el.dataset.chartFact,value:+el.dataset.chartValue,y:+el.getAttribute('y'),height:+el.getAttribute('height')}));
      const chartZero=document.querySelector('[data-chart-zero]')?.getAttribute('d')||null;
-      return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,typographyMinimum,insetFailures,headerTextInsets,svgText,chartBars,chartZero};
+       const dateContext={date:document.querySelector('#artboard').dataset.editionDate,timezone:document.querySelector('#artboard').dataset.timezone,title:document.querySelector('[data-edition-date-text]')?.textContent,subtitle:document.querySelector('.edition-dek').textContent};
+       return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,typographyMinimum,insetFailures,headerTextInsets,svgText,chartBars,chartZero,dateContext};
  });
- for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
+  for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
+  const expectedDate=new Intl.DateTimeFormat('en-GB',{timeZone:edition.timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${edition.date}T12:00:00Z`)).replace(',','');
+  if(edition.brief?.requestedDate!==edition.date||audit.dateContext.date!==edition.date||audit.dateContext.timezone!==edition.timezone||audit.dateContext.title!==expectedDate||!audit.dateContext.subtitle.includes(edition.brief?.title||'MISSING'))problems.push('Visible edition date and bounty identity do not match the canonical date');
  for(const s of edition.stories){
   const visible=audit.bindings.find(b=>b.id===s.id);
    const featured=edition.presentation.featureIds.includes(s.id);

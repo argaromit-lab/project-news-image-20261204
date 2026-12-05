@@ -8,6 +8,8 @@ A news sheet with **31 attributed stories** across 15 editorial regions. Six ill
 
 Built for make.fun's **Sum up 4 December's world news in one image** bounty. The repository was created after the competition opened. No kit starter source or competitor artwork is used in the entry.
 
+The masthead now prints that exact bounty title directly below **Friday 4 December 2026**. The visible date and title are bound to `NEWS_EDITION.date` and the canonical bounty brief; rendering rejects a missing or mismatched requested date. The competition rules identify 13 November as the reusable house-image date, not this edition's requested day. This context refinement preserves every story, source, panel size and reading size. It cannot guarantee how a judge interprets a later comparison.
+
 ## Run the submitted program
 
 Python standard library only; no network, rendering engine, fonts or package installation is needed at evaluation time:

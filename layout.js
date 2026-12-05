@@ -5,6 +5,13 @@ const sourceLink = (story, compact = false) => {
   const source = sourceFor(story);
   return `<a href="${escapeHtml(source.url)}" data-source-id="${source.id}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(source.name)} · ${story.publishedUtc} · ${escapeHtml(story.headline)}">${escapeHtml(compact ? story.short : story.displayOutlet || story.outlet)}</a>`;
 };
+if (!edition.brief || edition.brief.requestedDate !== edition.date) throw new Error('Bounty date does not match the news edition');
+const editionInstant = new Date(`${edition.date}T12:00:00Z`);
+const editionFormat = options => new Intl.DateTimeFormat('en-GB',{timeZone:edition.timezone,...options}).format(editionInstant);
+document.querySelector('#artboard').dataset.editionDate = edition.date;
+document.querySelector('#artboard').dataset.timezone = edition.timezone;
+document.querySelector('[data-edition-date-text]').textContent = editionFormat({weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(',','');
+document.querySelector('.edition-dek').textContent = `Bounty: ${edition.brief.title} · ${editionFormat({weekday:'long'})} · UTC`;
 document.querySelector('#edition-count').innerHTML = `${edition.stories.length} SOURCED STORIES<br>${new Set(edition.stories.map(s => s.region)).size} REGIONS · UTC`;
 const featureIds = edition.presentation.featureIds;
 const featured = featureIds.map(id => edition.stories.find(s => s.id === id));
