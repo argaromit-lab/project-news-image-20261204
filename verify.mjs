@@ -37,7 +37,7 @@ try{
    const head=h.cloneNode(true);head.querySelectorAll('.story-id').forEach(n=>n.remove());
     return {id,headline:head.textContent.trim(),source:el.querySelector('[data-source-id]')?.textContent.trim(),caption:el.querySelector('[data-story-caption]')?.textContent.trim()||null,status:el.querySelector('[data-story-status]')?.textContent.trim().toLowerCase()||null};
   });
-  const fonts=[['Playfair',700],['Inter',400],['Oswald',700]].map(([family,weight])=>({family,weight,loaded:document.fonts.check(`${weight} 36px "${family}"`)}));
+  const fonts=[['Playfair',700],['InstrumentSerif',400],['Inter',400],['Oswald',700]].map(([family,weight])=>({family,weight,loaded:document.fonts.check(`${weight} 36px "${family}"`)}));
   const svgGeometry=[...document.querySelectorAll('svg')].map(s=>{const b=s.getBBox(),r=s.getBoundingClientRect();return {bbox:{x:b.x,y:b.y,width:b.width,height:b.height},rect:{x:r.x,y:r.y,width:r.width,height:r.height}};});
   const numbers=[...document.querySelectorAll('.map-number')].map(el=>({id:+el.textContent,fontSize:parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a/2}));
   const marks=[...document.querySelectorAll('.map-pin')].map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};});
