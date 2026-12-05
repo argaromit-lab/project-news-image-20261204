@@ -1,4 +1,63 @@
-# Latest aesthetic refinement — 5 December 2026
+# Current 37-report edition — 5 December 2026
+
+The reader-focused edition supersedes the historical reviews below. The requested reduction and visual refinement are implemented. **Technical status: PASS. Competitive/editorial release status: REVIEW_REQUIRED**, not an official grade.
+
+- `entry.png`: 1024 × 1024, 221,167 bytes, SHA-256 `65cfd76684183dd7cee28c4901787c7a4ccd74f24476d9c2276e71796c8a893d`.
+- Preserved: 15 editorial regions, the 4 December UTC publication/update window, original source-time observations, attribution as REPORTED, local fonts, Natural Earth geography and the unchanged offline Python entrypoint.
+- Changed: exactly 37 reports (3 leads + 7 supporting cards + 27 briefs), ten original shaded/perspective illustrations, full publisher names on illustrated cards, 37 real source links, 12px card padding, calmer backgrounds and consistent source baselines. Lead images grew from 64px to 88px (+37.5%); brief pitch grew from 21.80px to 28.77px (+32%).
+- Removed original research IDs 11 and 14 (secondary digest), 28 (Thursday troop-code announcement), 32 (routine drug disposal), 36 (local tribute), 41 (narrower France deportation). URL, coordinates, region and abbreviation for every retained source match the H0 evidence. No source time was replaced or estimated. Lagarde's conditional appointment and Papua's conflicting reported figures are now explicit. Unresolved event dates are unknown; Sarov's known Thursday incident is recorded as 3 December.
+- Modified files: `stories.json`, `build.mjs`, `index.html`, `layout.js`, `visuals.js`, `verify.mjs`, `entry.png`, `README.md`, `ASSETS.md`, and this review. Backup: `.makefun-kit/reader-upgrade/H0/`; experiment notes and audit logs: `.makefun-kit/reader-upgrade/`.
+
+## Executed validation
+
+| Check | Result |
+| --- | --- |
+| `node build.mjs` | 37 stories, 15 regions, 37 publisher records |
+| `node verify.mjs` | PASS: canonical consistency, all visible headline/source bindings, 37 source URLs, actual text bounds/overlaps, >=18px essential text, >=12px card padding, fonts and SVG geometry |
+| Fresh browser loads and two Python processes | Identical renders; both offline runs exit 0 and reproduce the exact entry PNG; zero browser or network errors |
+| `node .makefun-kit/reader-upgrade/stress.mjs H3` | PASS: story count/uniqueness, boundaries, padding, 37 links; deliberately overlong headline detected |
+| Shared `news-infographic-quality-gate.mjs --input index.html` | Technical PASS; canonical PASS; 0 deterministic issues, 0 card variance and 0 numbered-pin overlaps. Exhaustive template binding FAIL remains disclosed |
+| `python` / Pillow `Image.verify()` | Complete PNG verified |
+| Source identity audit | PASS: 37 unique publisher URLs; no changed retained URL, coordinate, region or abbreviation |
+
+The actual entry and its 512px/300px previews were opened. At 300px, the date and composition survive; the complete brief index is intended to be read at 1024px. The pinned competition Linux/Python 3.13 runtime was not executed; the two offline smoke tests used local Python 3.12.10. Development imports were detected as Playwright 1.65.1 and Sharp 0.35.6 on Node v24.15.0.
+
+Four measured candidates were inspected by the harness: H1 (selection/source/layout, geometry failures), H2 (new art, canonical PASS but geometry failures), H3 (layout corrected, one 2.5px brief overflow), and the retained H3 copy-fit correction (PASS). Failed candidates were not represented as validated checkpoints. The initial H0 stress test also found text-bound issues not covered by the old verifier.
+
+## Detector findings
+
+**Anti-slop verdict: severity 1 → clean, severity 0; 0 gating hits, 3 advisories, 0 external stylesheets.**
+
+| Guard | Hits | Action | Reason |
+| --- | ---: | --- | --- |
+| `crushed-tracking` | 1 | Applied the deterministic fixer | Restore a readable display tracking value |
+| `row-kicker-eyebrow` | 2 advisory | Retained | The two labels identify real news sections |
+| `overused-font-stack` | 1 advisory | Retained | Inter provides legible body/source text; Playfair and Oswald carry other roles |
+
+## Four ordered final reviews
+
+The same operator applied these four perspectives to the final SHA-256 above; these are not four independent reviewers.
+
+1. Editorial: selected article evidence and preserved UTC metadata support the attributed wording. Removed indirect digest references, kept AP/ABC syndication explicit, corrected the conditional WEF language and identified the Papua inconsistency without inventing a reconciled count. Sources remain publisher reporting, not independent fact confirmation; 17 of 37 reports use Al Jazeera, a concentration to disclose.
+2. Information design: measured padding, line spacing, headline/source separation, zero text overlap/clipping and correct 1–37 numbering. Removed the redundant fact strip to make room for longer leading and a less compressed index. Full publisher names are visible on all ten illustrated cards; the footer decodes brief abbreviations.
+3. Art direction: original architectural shading, cloth folds, materials, proportionate figures and perspective improve the earlier pictograms. All are explicitly conceptual. The map remains compact and multiple geographic dots coincide; only the three leads receive numbered map labels.
+4. Competition: preserve the verified final candidate, without claiming superiority to rank 1. The 37-report square trades explanatory detail and map area for breadth. The image passes local technical checks; competitive approval remains unresolved.
+
+## Independent critic evidence and limits
+
+The refreshed rank-1 artifact was compared using `python G:/bounties/vision-critic.py G:/kits/news-image-20261204-top1.png entry.png --theme ...`. Full responses: `.makefun-kit/reader-upgrade/critic-final.log`.
+
+- Groq / qwen3.8-27b: **32/100**. Actionable requests were a cream/ink palette with red/blue accents, clean perspective vector art and legible typography. Those properties exist in the actual PNG and were checked by rendering and geometry. Its description of the candidate as monochrome terminal/pixel art is contradicted by the opened color image; that observation was rejected. Its 300px reading objection remains a disclosed limit.
+- Gemini 3.1 Flash Lite: **48/100**. Actionable requests were a consistent grid, more leading in the index and a larger/more explicit map. The retained candidate uses a measured grid, 32% greater brief pitch and explicit lead/dot locators. Enlarging the map further would take space from the 37-story reading budget. Its request for equal weight on all stories would remove the chosen editorial hierarchy; this was not adopted.
+- Mistral: no live vision model matched the official pricing table, so no score was produced. The >90 target was not reached. These are external critic opinions, not official competition scores. No repeat calls were made to manufacture a favorable result.
+
+The subjective weighted rubric is 83.4/100 (accuracy 4.5/5; coverage 4.5; geography 3; illustration 3.5; hierarchy 4.5; density 4; typography 4.5; sources 4.5; consistency 4.5; craft 4). It is an operator judgment, below the 85-point release target. The generic shared binding template also still requires separate captions, timestamps and full publishers for each brief and a named legend for each map dot; the compact-format verifier passes the actual implemented bindings, without waiving that template failure. No unresolved technical overflow is claimed, and no official result is inferred.
+
+All changes remain local. No push, deployment, transcript upload or competition submission was performed.
+
+---
+
+# Historical aesthetic refinement — 5 December 2026
 
 This update supersedes the historical H0 layout review below; that record is retained for traceability.
 

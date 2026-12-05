@@ -45,23 +45,47 @@ try{
    const a=marks[i],b=marks[j];
    if(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)<(a.w+b.w)/2-0.5)pinCollisions.push([i+1,j+1]);
   }
-  return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions};
+   const textRects=[];
+   const walker=document.createTreeWalker(document.querySelector('#artboard'),NodeFilter.SHOW_TEXT);
+   while(walker.nextNode()){
+    const node=walker.currentNode,parent=node.parentElement;
+    if(!node.textContent.trim()||parent.closest('svg'))continue;
+    const range=document.createRange();range.selectNodeContents(node);
+    const owner=parent.closest('[data-story-id]')||parent;
+    const box=owner.getBoundingClientRect();
+    for(const r of range.getClientRects())textRects.push({text:node.textContent.trim(),id:+owner.dataset.storyId||null,x:r.x,y:r.y,right:r.right,bottom:r.bottom,clipped:r.x<box.x-1||r.right>box.right+1||r.y<box.y-1||r.bottom>box.bottom+1,fontSize:parseFloat(getComputedStyle(parent).fontSize)/2});
+   }
+   const overlaps=[];
+   for(let i=0;i<textRects.length;i++)for(let j=i+1;j<textRects.length;j++){
+    const a=textRects[i],b=textRects[j];
+    if(Math.min(a.right,b.right)-Math.max(a.x,b.x)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>2)overlaps.push([a.text,b.text]);
+   }
+   const sourceLinks=[...document.querySelectorAll('a[data-source-id]')].map(el=>({id:el.dataset.sourceId,href:el.href}));
+   return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks};
  });
  for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
  for(const s of edition.stories){
   const visible=audit.bindings.find(b=>b.id===s.id);
   if(!visible||visible.headline!==s.headline)problems.push(`Headline binding ${s.id}`);
-  if(!visible?.source?.includes(s.short))problems.push(`Source binding ${s.id}`);
+   if(!visible?.source?.includes(s.id<=10?s.outlet:s.short))problems.push(`Source binding ${s.id}`);
+   const source=edition.sources.find(source=>source.id===s.sourceIds[0]);
+   if(!audit.sourceLinks.some(link=>link.id===source.id&&link.href===source.url))problems.push(`Source URL binding ${s.id}`);
   if(s.id<=3&&visible?.caption!==s.caption)problems.push(`Caption binding ${s.id}`);
  }
  for(const g of audit.geometry){
-  if(g.id<=13&&g.padding<24)problems.push(`Card ${g.id} has less than 12 final pixels of padding`);
+   if(g.id<=10&&g.padding<24)problems.push(`Card ${g.id} has less than 12 final pixels of padding`);
   if(g.scrollOverflow>1)problems.push(`Card ${g.id} content exceeds its height by ${g.scrollOverflow/2}px`);
   if(g.horizontalOverflow>1)problems.push(`Story ${g.id} content exceeds its width by ${g.horizontalOverflow/2}px`);
-  if(g.id<=13&&g.children.some(c=>c.bottom>g.height-g.padding+1))problems.push(`Card ${g.id} bottom inset is below 12 final pixels`);
+   if(g.id<=10&&g.children.some(c=>c.bottom>g.height-g.padding+1))problems.push(`Card ${g.id} bottom inset is below 12 final pixels`);
  }
  for(const n of audit.numbers)if(n.fontSize<18)problems.push(`Map number ${n.id} below 18px`);
- if(audit.pinCollisions.length)problems.push('Numbered map markers overlap');
+  if(audit.pinCollisions.length)problems.push('Numbered map markers overlap');
+  if(edition.stories.length!==37||audit.bindings.length!==37||audit.sourceLinks.length!==37)problems.push('Exactly 37 stories and sources are required');
+  for(const r of audit.textRects){
+   if(r.clipped)problems.push(`Text bounds: ${r.text}`);
+   if(r.fontSize<18)problems.push(`Essential text below 18px: ${r.text}`);
+  }
+  if(audit.overlaps.length)problems.push(`Text overlaps: ${JSON.stringify(audit.overlaps)}`);
  const first=await page.locator('#artboard').screenshot({animations:'disabled'});
  await load();
  const second=await page.locator('#artboard').screenshot({animations:'disabled'});
