@@ -1,3 +1,15 @@
+# Two vacant brief cells filled — 5 December 2026
+
+The edition now has **33 sourced stories across 15 editorial regions**, comprising the existing six illustrated reports and a complete **27-brief, three-column index with nine rows per column**. IDs 32 and 33 occupy the previously empty bottom cells of columns two and three. The original 31 story records, original source-time observations, existing grid positions, typography and panel dimensions are preserved.
+
+Both added publisher pages returned HTTP 200. Their publication metadata and Friday event wording fit the 4 December 2026 edition. They retain REPORTED status and suspect wording. The source ledger, access times, evidence, selection rationale and four ordered reviews by the same primary operator are in `.makefun-kit/two-briefs/source-review.json`; the prior image and sources are in `.makefun-kit/two-briefs/h0/`. These additions do not independently corroborate the existing news list; fourteen of 33 sources now use Al Jazeera.
+
+`node build.mjs` and `node verify.mjs` both exit 0. Verification is PASS: all 33 source/headline bindings, 27 unique grid cells, columns `[9,9,9]`, loaded fonts, canonical data, no clipping/overlap/browser/network problems, identical fresh renders and two matching offline outputs. The new headline-to-source gaps at 1024px are 32.4375px and 4px. The actual 1024/512/300px images were opened; full index reading remains intended for 1024px.
+
+Final PNG: **1024×1024, 524,832 bytes**, SHA-256 **`25c7924950372e6d61c59979ff170b721df7a53c035f4ed11b62fcebf279a0be`**. Entry points remain `index.html` for rendering and `main.py` for offline delivery. Technical status is PASS; editorial release remains REVIEW_REQUIRED because the previously disclosed source-independence/first-report limitations remain. The separate anti-slop detector retains the same two `redundant-border` findings (severity 2, zero advisories, zero external stylesheets); CSS is unchanged by this content completion. No new competitive score or external publication is claimed.
+
+---
+
 # Index refinement from r1 — 5 December 2026
 
 The latest user-supplied judge text gives this entry both calls in a 75% house game but still says the simpler four-panel opponent reads more boldly at 300px. The remaining complaint targets the dense secondary index. The 75% belongs to that game, not the entry's aggregate win rate; the r1 PNG itself was not attached in this turn.

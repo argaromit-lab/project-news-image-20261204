@@ -86,6 +86,7 @@ try{
      const composition={leads:document.querySelectorAll('.lead').length,supporting:document.querySelectorAll('.medium').length,briefs:document.querySelectorAll('.brief').length,scenes:document.querySelectorAll('.scene').length,pins:document.querySelectorAll('.map-pin').length,marks:document.querySelectorAll('[data-map-story-id]').length};
      const displayedFeatureOrder=[...document.querySelectorAll('.story-number')].map(el=>Number(el.textContent));
      const briefColumns=[1,2,3].map(column=>[...document.querySelectorAll('.brief')].filter(el=>Number(el.style.gridColumn)===column).length);
+     const briefSlotCount=new Set([...document.querySelectorAll('.brief')].map(el=>`${el.style.gridColumn}:${el.style.gridRow}`)).size;
      const reportingKeySeparate=!document.querySelector('#reporting-key').closest('#briefs');
      const featureAlignment=geometry.filter(g=>g.layout==='feature').map(g=>g.children.slice(0,3).map(child=>child.top));
       const typographyMinimum={headline:window.NEWS_EDITION.output.minHeadlinePx,brief:window.NEWS_EDITION.output.minBriefPx,source:window.NEWS_EDITION.output.minSourcePx,leadCaption:18,caption:18,metadata:window.NEWS_EDITION.output.minTextPx};
@@ -93,7 +94,7 @@ try{
      const chartBars=[...document.querySelectorAll('rect[data-chart-fact]')].map(el=>({factId:el.dataset.chartFact,value:+el.dataset.chartValue,y:+el.getAttribute('y'),height:+el.getAttribute('height')}));
      const chartZero=document.querySelector('[data-chart-zero]')?.getAttribute('d')||null;
        const dateContext={date:document.querySelector('#artboard').dataset.editionDate,timezone:document.querySelector('#artboard').dataset.timezone,title:document.querySelector('[data-edition-date-text]')?.textContent,subtitle:document.querySelector('.edition-dek').textContent};
-        return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,displayedFeatureOrder,briefColumns,reportingKeySeparate,featureAlignment,typographyMinimum,insetFailures,headerTextInsets,svgText,chartBars,chartZero,dateContext};
+        return {geometry,bindings,fonts,svgGeometry,numbers,pinCollisions,textRects,overlaps,sourceLinks,composition,displayedFeatureOrder,briefColumns,briefSlotCount,reportingKeySeparate,featureAlignment,typographyMinimum,insetFailures,headerTextInsets,svgText,chartBars,chartZero,dateContext};
  });
   for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
   const expectedDate=new Intl.DateTimeFormat('en-GB',{timeZone:edition.timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${edition.date}T12:00:00Z`)).replace(',','');
@@ -119,16 +120,17 @@ try{
    if(audit.chartBars.length!==2||!audit.chartZero)problems.push('Payroll chart requires two data bars and a zero baseline');
    for(const bar of audit.chartBars){const f=edition.facts.find(f=>f.id===bar.factId);if(!f||Math.abs(bar.value)!==f.value||Math.abs(bar.height-Math.abs(bar.value)*0.00058)>0.001||Math.abs((bar.value>0?bar.y+bar.height:bar.y)-141)>0.001)problems.push(`Payroll chart binding/scale: ${bar.factId}`);}
   if(audit.pinCollisions.length)problems.push('Numbered map markers overlap');
-   if(edition.stories.length!==31||audit.bindings.length!==31||audit.sourceLinks.length!==31)problems.push('Exactly 31 selected stories and sources are required');
+   if(edition.stories.length!==33||audit.bindings.length!==33||audit.sourceLinks.length!==33)problems.push('Exactly 33 selected stories and sources are required');
   for(const r of audit.textRects){
    if(r.clipped)problems.push(`Text bounds: ${r.text}`);
      if(r.fontSize<audit.typographyMinimum[r.role])problems.push(`${r.role} text below the readability profile: ${r.text}`);
   }
     if(audit.overlaps.length)problems.push(`Text overlaps: ${JSON.stringify(audit.overlaps)}`);
     problems.push(...audit.insetFailures);
-      if(JSON.stringify(audit.composition)!==JSON.stringify({leads:6,supporting:0,briefs:25,scenes:6,pins:0,marks:31}))problems.push('Composition differs from 6 illustrated reports + 25 briefs + 31 regional dots');
+      if(JSON.stringify(audit.composition)!==JSON.stringify({leads:6,supporting:0,briefs:27,scenes:6,pins:0,marks:33}))problems.push('Composition differs from 6 illustrated reports + 27 briefs + 33 regional dots');
       if(JSON.stringify(audit.displayedFeatureOrder)!==JSON.stringify([1,2,3,4,5,6]))problems.push('Feature labels are not in reading order 1–6');
-      if(JSON.stringify(audit.briefColumns)!==JSON.stringify([9,8,8]))problems.push('Briefs are not balanced across three columns');
+      if(JSON.stringify(audit.briefColumns)!==JSON.stringify([9,9,9]))problems.push('Briefs do not fill all three nine-row columns');
+      if(audit.briefSlotCount!==27)problems.push('Briefs do not occupy 27 unique grid slots');
       if(!audit.reportingKeySeparate)problems.push('Reporting key occupies a brief-list slot');
       if(audit.featureAlignment.some(row=>JSON.stringify(row)!==JSON.stringify(audit.featureAlignment[0])))problems.push('Feature headlines, captions and sources are not aligned');
  const first=await page.locator('#artboard').screenshot({animations:'disabled'});

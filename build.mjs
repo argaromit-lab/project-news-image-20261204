@@ -4,7 +4,7 @@ import path from 'node:path';
 const root = import.meta.dirname;
 const stories = JSON.parse(fs.readFileSync(path.join(root,'stories.json'),'utf8'));
 const observed = JSON.parse(fs.readFileSync(path.join(root,'source-times.json'),'utf8'));
-if(stories.length!==31)throw new Error('This edition must contain exactly 31 selected stories');
+if(stories.length!==33)throw new Error('This edition must contain exactly 33 selected stories');
 if(stories.some((s,i)=>s.id!==i+1)||new Set(stories.map(s=>s.sourceKey)).size!==stories.length)throw new Error('Story numbers or source identities are not unique');
 if(stories.some(s=>!['reported','official'].includes(s.status)||!s.url.startsWith('https://')))throw new Error('Invalid reporting status or source URL');
 if(stories.slice(0,13).some(s=>!s.caption||!s.art||!s.dateline||!s.metric))throw new Error('Every illustrated card needs factual copy and artwork');
@@ -63,14 +63,15 @@ const display = {
   24:['US uninsured estimate: 29.8m'],25:['India minister slur draws anger'],
   26:['Russia’s shadow fleet targeted'],27:['Billie Holiday pardon disclosed'],
   28:['Gukesh draws with Sindarov'],29:['Seoul cuts Yoon drone-case term'],
-  30:['Pakistan mine attack; hostages'],31:['Japan weighs defence rise']
+  30:['Pakistan mine attack; hostages'],31:['Japan weighs defence rise'],
+  32:['Colombia: media-bomb arrests'],33:['Medicare suspect extradited to US']
 };
 const edition = {
  schemaVersion:1,kind:'news',title:'Friday, 4 December 2026 — World news',date:'2026-12-04',timezone:'Etc/UTC',cutoffUtc:'2026-12-05T00:00:00Z',
  window:{startUtc:'2026-12-04T00:00:00Z',endUtc:'2026-12-05T00:00:00Z'},
    brief:{title:"Sum up 4 December's world news in one image",competition:'news-image-20261204',url:'https://make.fun/bounty/news-image-20261204',requestedDate:'2026-12-04'},
-   expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:18,minHeadlinePx:36,minBriefPx:24,minSourcePx:18,typographyNote:'Six 36px Roboto SemiBold illustrated headlines; 25 Barlow Condensed Medium index headlines at 24px with 1.5% tracking; sources, timestamps, status and footer at least 18px at 1024px output.'},
-   presentation:{featureIds:[1,2,3,9,7,8],briefCount:25,mapMode:'header-regional-dots'},
+    expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:18,minHeadlinePx:36,minBriefPx:24,minSourcePx:18,typographyNote:'Six 36px Roboto SemiBold illustrated headlines; 27 Barlow Condensed Medium index headlines at 24px with 1.5% tracking; sources, timestamps, status and footer at least 18px at 1024px output.'},
+    presentation:{featureIds:[1,2,3,9,7,8],briefCount:27,mapMode:'header-regional-dots'},
    stories:stories.map(s=>({...s,id:s.id,displayHeadline:display[s.id]?.[0]||s.headline,displayCaption:display[s.id]?.[1]||s.caption||s.headline,category:s.field,certainty:'reported',caption:s.caption||s.headline,eventDate:s.eventDate||'unknown',eventUtc:null,publishedUtc:sources.find(x=>x.id===`s${s.sourceKey}`).publishedUtc,utcBasis:'publication',sourceIds:[`s${s.sourceKey}`],factIds:facts.filter(f=>f.story===s.id).map(f=>f.id),location:{name:s.place,lon:s.lon,lat:s.lat}})),
   facts,assertions:[{id:'papua-injuries',type:'sum',inputs:facts.filter(f=>['papua_injured_civilians','papua_injured_tni','papua_injured_polri'].includes(f.key)).map(f=>f.id),output:facts.find(f=>f.key==='papua_injured').id,tolerance:0}],sources,exclusions,map,
   editorialNote:'Publication/update basis means the cited report qualifies on 4 December UTC, not that every underlying event began that day. An unresolved event date is recorded as unknown, never inferred from publication. Reported source assertions are attributed, not independently confirmed.'

@@ -23,8 +23,9 @@ document.querySelector('#features').innerHTML = featured.map((story,index) => `<
 </article>`).join('');
 const briefs = edition.stories.filter(story => !featureIds.includes(story.id));
 document.querySelector('#briefs').innerHTML = briefs.map((story,index) => {
-  const column = index < 9 ? 1 : index < 17 ? 2 : 3;
-  const row = index < 9 ? index + 1 : index < 17 ? index - 8 : index - 16;
+  // Keep the existing 25 positions; fill the two vacant bottom-row cells.
+  const column = index < 9 ? 1 : index < 17 ? 2 : index < 25 ? 3 : index - 23;
+  const row = index < 9 ? index + 1 : index < 17 ? index - 8 : index < 25 ? index - 16 : 9;
   return `<p class="brief" style="grid-column:${column};grid-row:${row}" data-story-id="${story.id}" data-layout="brief" data-utc-basis="publication"><span class="brief-copy" data-story-headline="${story.id}" title="${escapeHtml(story.headline)}">${escapeHtml(story.displayHeadline || story.headline)}</span><span class="outlet">${sourceLink(story,true)}</span></p>`;
 }).join('');
 document.querySelector('#reporting-key').innerHTML = '<p><span class="status official">OFFICIAL</span> primary statement/data</p><p><span class="status">REPORTED</span> publisher account</p>';
@@ -37,4 +38,4 @@ const ring = ids => ids.flatMap(id => id<0 ? [...arcs[~id]].reverse() : arcs[id]
 const polygons = topo.objects.land.geometries.flatMap(g => g.type==='MultiPolygon' ? g.arcs : [g.arcs]).filter(p => p.some(ids => ring(ids).some(c => c[1]>-60)));
 const paths = polygons.map(p => p.map(ids => ring(ids).map((c,i) => (i?'L':'M')+project(c).map(v => v.toFixed(1)).join(' ')).join('')+'Z').join('')).join('');
 const dots = edition.stories.map(story => {const [x,y]=project([story.lon,story.lat]);return `<circle data-map-story-id="${story.id}" class="${featureIds.includes(story.id)?'feature-dot':'map-dot'}" cx="${x}" cy="${y}" r="${featureIds.includes(story.id)?4:2.5}"><title>${story.id}: ${escapeHtml(story.place)}</title></circle>`;}).join('');
-document.querySelector('#map-wrap').innerHTML = `<svg viewBox="0 12 448 188" role="img" aria-label="Natural Earth map with all 31 regional reference locations. Red locators indicate the six illustrated reports. Locations may coincide; they are regional references, not exact incident coordinates."><path class="land" d="${paths}"/>${dots}</svg>`;
+document.querySelector('#map-wrap').innerHTML = `<svg viewBox="0 12 448 188" role="img" aria-label="Natural Earth map with all ${edition.stories.length} regional reference locations. Red locators indicate the six illustrated reports. Locations may coincide; they are regional references, not exact incident coordinates."><path class="land" d="${paths}"/>${dots}</svg>`;
