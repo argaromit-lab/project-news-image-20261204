@@ -15,14 +15,19 @@ document.querySelector('.edition-dek').textContent = `Bounty: ${edition.brief.ti
 document.querySelector('#edition-count').innerHTML = `${edition.stories.length} SOURCED STORIES<br>${new Set(edition.stories.map(s => s.region)).size} REGIONS · UTC`;
 const featureIds = edition.presentation.featureIds;
 const featured = featureIds.map(id => edition.stories.find(s => s.id === id));
-document.querySelector('#features').innerHTML = featured.map(story => `<article class="story lead" data-story-id="${story.id}" data-layout="feature" data-utc-basis="publication">
-  <div class="art-frame">${scene(story.art,story.headline,'lead')}<span class="story-number" data-story-number="${story.id}">${story.id}</span><span class="art-fact">${escapeHtml(story.metric)}</span></div>
+document.querySelector('#features').innerHTML = featured.map((story,index) => `<article class="story lead" data-story-id="${story.id}" data-layout="feature" data-utc-basis="publication">
+  <div class="art-frame">${scene(story.art,story.headline,'lead')}<span class="story-number" data-story-number="${story.id}" data-feature-order="${index+1}" aria-label="Featured report ${index+1}">${index+1}</span><span class="art-fact">${escapeHtml(story.metric)}</span></div>
   <div class="story-body"><h2 data-story-headline="${story.id}" title="${escapeHtml(story.headline)}">${escapeHtml(story.displayHeadline || story.headline)}</h2>
   <p class="caption" data-story-caption="${story.id}" title="${escapeHtml(story.caption)}">${escapeHtml(story.displayCaption || story.caption)}</p>
   <div class="source"><div class="source-info">${sourceLink(story)}<time datetime="${story.publishedUtc}">· ${story.publishedUtc.slice(11,16)}</time></div><span class="status ${story.status}" data-story-status="${story.id}">${story.status.toUpperCase()}</span></div></div>
 </article>`).join('');
 const briefs = edition.stories.filter(story => !featureIds.includes(story.id));
-document.querySelector('#briefs').innerHTML = briefs.map(story => `<p class="brief" data-story-id="${story.id}" data-layout="brief" data-utc-basis="publication"><span class="brief-copy" data-story-headline="${story.id}" title="${escapeHtml(story.headline)}">${escapeHtml(story.displayHeadline || story.headline)}</span><span class="outlet">${sourceLink(story,true)}</span></p>`).join('') + '<aside class="reporting-key" aria-label="Reporting status legend"><p><span class="status official">OFFICIAL</span> primary statement/data</p><p><span class="status">REPORTED</span> publisher account</p></aside>';
+document.querySelector('#briefs').innerHTML = briefs.map((story,index) => {
+  const column = index < 9 ? 1 : index < 17 ? 2 : 3;
+  const row = index < 9 ? index + 1 : index < 17 ? index - 8 : index - 16;
+  return `<p class="brief" style="grid-column:${column};grid-row:${row}" data-story-id="${story.id}" data-layout="brief" data-utc-basis="publication"><span class="brief-copy" data-story-headline="${story.id}" title="${escapeHtml(story.headline)}">${escapeHtml(story.displayHeadline || story.headline)}</span><span class="outlet">${sourceLink(story,true)}</span></p>`;
+}).join('');
+document.querySelector('#reporting-key').innerHTML = '<p><span class="status official">OFFICIAL</span> primary statement/data</p><p><span class="status">REPORTED</span> publisher account</p>';
 
 // Natural Earth regional overview. No tiny numbered labels compete with the news.
 const topo = window.WORLD_LAND;

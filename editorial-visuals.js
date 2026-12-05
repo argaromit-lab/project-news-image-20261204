@@ -44,7 +44,7 @@
       const pixelsPerJob = 0.00058;
       const positive = october.value * pixelsPerJob;
       const negative = november.value * pixelsPerJob;
-      return rect(0,0,600,190,'#fff')
+      return rect(0,0,600,190,'#f1f5f9')
         +line(94,62,558,62,'#d1d5db',2)+line(94,102,558,102,'#d1d5db',2)
         +line(94,baseline,558,baseline,'#111827',3,'data-chart-zero="true"')
         +text(62,149,'0',40,'#111111')
