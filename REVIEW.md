@@ -1,4 +1,44 @@
-# Current editorial upgrade — 5 December 2026
+# Readability refinement from the user's judge feedback — 5 December 2026
+
+The final image preserves all **31 attributed stories across 15 editorial regions** and the existing professional blue/white identity. It replaces the dense 13-card composition with six illustrated reports and a 25-report index. The six feature headlines are **36px** at 1024px (formerly 22px leads and 16px supports); every essential caption, source, UTC time, brief, status and footer is now **at least 18px** (formerly 10–14px for these roles). The date is 52px. Short display copy is generated separately from the original story ledger, with police/forecast/plan/pledge/conditional wording preserved. The Natural Earth overview moves to the masthead; original scene source remains intact.
+
+Final artifact: `entry.png`, **1024×1024 PNG, 186,863 bytes**, SHA-256 **`4f901b3b2213d6be41f69073d8b53972005eeb4cc4dda767b1e487be89697a11`**. Source/PNG/document backup: `.makefun-kit/readability-upgrade/h0/source/`. Hypotheses, measured candidates, original judge-feedback interpretation, full critic responses, stress harness and final reviews: `.makefun-kit/readability-upgrade/`. Final images and technical reports: `artifacts/news-qa/`. No original story or observed source-time record changed.
+
+Commands actually executed:
+
+| Command | Result and scope |
+| --- | --- |
+| `node build.mjs` | 31 stories, 15 regions, 31 existing source records; no network needed |
+| `node verify.mjs` | PASS: all display/source/caption/status bindings, actual bounds, 12px feature side/bottom text insets, fonts, SVG text, payroll arithmetic/scale and 18px type floor; zero browser/network errors |
+| `node .makefun-kit/readability-upgrade/harness.cjs h3` | PASS: unchanged original story ledger, 31 successful intercepted source-link clicks, deliberate overlong headline rejected, six 36px headlines, 18px briefs/sources; 135 opaque text/background contrast pairs, minimum 4.95:1 |
+| `node "$env:USERPROFILE/.config/opencode/scripts/news-infographic-quality-gate.mjs" --input index.html --output artifacts/news-qa/shared` | Technical PASS, canonical data PASS, zero geometry issues; exhaustive visible-binding template FAIL remains separately disclosed |
+| `npx -y @gessobuild/anti-slop check index.html --marketing --json` | PASS, severity 0, zero gating hits, one Inter font-stack advisory, zero external stylesheets |
+| Pillow `Image.verify()` | Complete PNG structure PASS |
+
+Two fresh browser renders have identical SHA-256 hashes, and two separate offline Python processes return exit 0 and reproduce the exact final PNG. The actual final 1024, 512 and 300px exports were opened. The six events and date are identifiable at 300px; **the complete index and source credits still need the 1024px image**. A live publisher availability check is not implied by locally intercepted navigation. Executed environment: Node 24.15.0, Python 3.12.10, Playwright 1.65.1, Sharp 0.35.6 on Windows. Linux/Python 3.13 was not executed.
+
+Three bounded design passes plus their final correction were measured. H1 (28px six-feature grid) was rejected for actual geometry defects; H2 (36px headlines and corrected bounds) passed; H3 raised every remaining text role to 18px, enlarged/moved the map and restored explicit publisher decoding. Its final correction separated the OCT/NOV chart labels and made the index's REPORTED status explicit. H3 is retained by direct readability, consistency and geometry evidence. It is approximately 6% smaller than the 199,050-byte H0 image.
+
+The refreshed public development Top 1 has 42 stories, Top 2 has 35 and Top 3 has 23. Their reference screenshots and metadata remain outside this repository. The user supplied judge **text**, not attached r1/r2 image files in this turn; no analysis of unavailable screenshots is claimed. Current requirements show `transcripts_witnessed.applies=false`, no `strict_transcripts` field, and required recorded-session transcripts; this upgrade used standard session evidence, not a live witnessed recording.
+
+External comparison remains unresolved. Groq gave H1 12/100 while incorrectly describing the visible blue/white color image as a monochrome terminal. Its three suggestions (restore palette, enlarge type and use clear solid-fill scenes) were checked against the actual image; the palette and scenes already existed, while the type was enlarged. Mistral offered no live vision model matching the official pricing table. Gemini gave H2 and preliminary H3 42/100; its three suggestions were larger type, a masthead map and more secondary spacing. H3 already measures 36px headlines, 18px index and source text, a masthead map and about 30.7px index row pitch. Its assertion that the map is absent contradicts the pixels. Its residual criticism of thumbnail index density is valid and retained. Full responses are preserved rather than represented as approval; no >90 or official competitive result is claimed.
+
+The final artifact was then compared against Top 1 using the **actual 300×300px preview files**, logged in `critic-final-300.log`. Gemini scored it **82/100**, explicitly preferring its small-scale readability and quoting “US payrolls fall 6,000”. This is a different-resolution comparison, not a claimed like-for-like rise from 42. Its three remaining suggestions were bolder sans-serif index type, solid higher-contrast status labels and darker story separators. The first two are already implemented and measured (Oswald Bold index, solid labels; minimum tested text contrast 4.95:1). More separators were not added after the bounded pass; index density and reduced illustrated breadth remain real tradeoffs. The >90 threshold was not met, and no official judge verdict is inferred.
+
+Four ordered perspectives (editorial, information design, art direction and competition) were applied by the **same operator**, tied to the final PNG hash in `reviews.json`; they are not four independent reviewers. The disclosed subjective operator rubric is **81.4/100**, below the 85 target. First-report timing and source independence remain incompletely verified for some pre-existing reports. The generic exhaustive binding template expects individual visible brief captions/times/statuses and a complete named map legend; its FAIL is not waived by passing the actual implemented source bindings. **Release status remains REVIEW_REQUIRED.**
+
+Anti-slop findings: severity 1 → clean, severity 0.
+
+| Guard | Hits | Action | Reason |
+| --- | ---: | --- | --- |
+| `redundant-border` | 1 | Detector's deterministic fixer applied | Removed duplicate row framing |
+| `overused-font-stack` | 1 advisory | Retained Inter | Preserves the user's reading typography alongside Playfair and Oswald |
+
+Modified: `index.html`, `layout.js`, `build.mjs`, `editorial-visuals.js`, `verify.mjs`, `entry.png`, `DESIGN.md`, `README.md`, `ASSETS.md`, and this review. Pre-existing untracked `fonts/Oswald-Variable.ttf` and `opencode-images/` are preserved and excluded from the local commit. No push, publication or replacement submission was performed.
+
+---
+
+# Historical editorial upgrade — 5 December 2026
 
 The user authorized implementation of the audit against the supplied 3 December winner screenshot. The retained candidate has 31 selected stories across 15 editorial regions: three leads, ten illustrated supporting cards with factual captions, and eighteen briefs. Its original professional blue/white identity is retained. Supporting pictures are 62px instead of 38px; the masthead is 104px instead of 116px. All thirteen current scenes are original, story-specific SVGs. The BLS payroll chart has a zero baseline and one common scale.
 

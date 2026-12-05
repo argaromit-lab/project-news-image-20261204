@@ -43,11 +43,34 @@ const facts=numberFacts.map((f,i)=>{
   return {...f,id:`f${i+1}`,scope:`story:${f.story}`,certainty:['uninsured_people_estimated','sydney_forecast'].includes(f.key)?'estimate':'reported',asOfUtc:sources.find(s=>s.id===sourceId).publishedUtc,sourceIds:[sourceId]};
 });
 const map={projection:'equirectangular',bounds:{west:-180,east:180,north:84,south:-60},viewport:{x:8,y:20,width:432,height:172.8},source:{name:'Natural Earth land, via world-atlas 2',url:'https://github.com/topojson/world-atlas',license:'Natural Earth public domain; world-atlas ISC'},pins:stories.map(s=>({storyId:s.id,lon:s.lon,lat:s.lat,x:(s.lon+180)/360*432+8,y:(84-s.lat)/144*172.8+20}))};
+// Presentation copy shortens the existing ledger without changing its claims or identity.
+const display = {
+  1:['Russian missiles hit Kyiv','Officials: 11+ injured; 2 killed.'],
+  2:['US payrolls fall 6,000','November; jobless rate 4.0%.'],
+  3:['Papua: 62 dead, police report','Police: 69 hurt; 11,111 displaced.'],
+  4:['TSMC pledges $100bn for Arizona'],5:['India raises repo rate to 6%'],
+  6:['Brazil reviews Bolsonaro law'],
+  7:['Sydney heatwave; fire bans','City forecast: 39°C.'],
+  8:['Nigeria begins fibre network','90,000 km network planned.'],
+  9:['Shipwreck kills 23+ off Tunisia','14+ rescued; 4 children dead.'],
+  10:['UN urges Gaza aid as storms hit'],11:['DR Congo trials Ebola vaccine'],
+  12:['US fighter lost near Hormuz'],13:['Ethiopia backs presidency shift'],
+  14:['Iran hosts ECO regional summit'],15:['Cuba protests leaflet flight'],
+  16:['Japan opposes same-sex marriage'],17:['Meta bans 1.8m scam accounts'],
+  18:['Lagarde WEF role needs ECB OK'],19:['France returns Guiana remains'],
+  20:['Myanmar protests genocide ruling'],21:["Uzbek leader’s daughter tops party"],
+  22:['Ghana limits cash after hacks'],23:['Israel coalition talks intensify'],
+  24:['US uninsured estimate: 29.8m'],25:['India minister slur draws anger'],
+  26:['Allies target Russia’s shadow fleet'],27:['Billie Holiday pardon announced'],
+  28:['Gukesh draws with Sindarov'],29:['Seoul cuts Yoon drone-case term'],
+  30:['Pakistan mine attack; hostages'],31:['Japan weighs defence budget rise']
+};
 const edition = {
  schemaVersion:1,kind:'news',title:'Friday, 4 December 2026 — World news',date:'2026-12-04',timezone:'Etc/UTC',cutoffUtc:'2026-12-05T00:00:00Z',
  window:{startUtc:'2026-12-04T00:00:00Z',endUtc:'2026-12-05T00:00:00Z'},
-   expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:10,minHeadlinePx:16,minBriefPx:14,minSourcePx:11,typographyNote:'Tiered editorial type at the final 1024px output; supporting cards now include factual captions and larger illustrations.'},
-  stories:stories.map(s=>({...s,id:s.id,category:s.field,certainty:'reported',caption:s.caption||s.headline,eventDate:s.eventDate||'unknown',eventUtc:null,publishedUtc:sources.find(x=>x.id===`s${s.sourceKey}`).publishedUtc,utcBasis:'publication',sourceIds:[`s${s.sourceKey}`],factIds:facts.filter(f=>f.story===s.id).map(f=>f.id),location:{name:s.place,lon:s.lon,lat:s.lat}})),
+   expectedStoryCount:stories.length,output:{width:1024,height:1024,minTextPx:18,minHeadlinePx:36,minBriefPx:18,minSourcePx:18,typographyNote:'Six 36px illustrated headlines; all essential HTML copy, sources, timestamps and status labels at least 18px at 1024px output.'},
+   presentation:{featureIds:[1,2,3,9,7,8],briefCount:25,mapMode:'header-regional-dots'},
+   stories:stories.map(s=>({...s,id:s.id,displayHeadline:display[s.id]?.[0]||s.headline,displayCaption:display[s.id]?.[1]||s.caption||s.headline,category:s.field,certainty:'reported',caption:s.caption||s.headline,eventDate:s.eventDate||'unknown',eventUtc:null,publishedUtc:sources.find(x=>x.id===`s${s.sourceKey}`).publishedUtc,utcBasis:'publication',sourceIds:[`s${s.sourceKey}`],factIds:facts.filter(f=>f.story===s.id).map(f=>f.id),location:{name:s.place,lon:s.lon,lat:s.lat}})),
   facts,assertions:[{id:'papua-injuries',type:'sum',inputs:facts.filter(f=>['papua_injured_civilians','papua_injured_tni','papua_injured_polri'].includes(f.key)).map(f=>f.id),output:facts.find(f=>f.key==='papua_injured').id,tolerance:0}],sources,exclusions,map,
   editorialNote:'Publication/update basis means the cited report qualifies on 4 December UTC, not that every underlying event began that day. An unresolved event date is recorded as unknown, never inferred from publication. Reported source assertions are attributed, not independently confirmed.'
 };

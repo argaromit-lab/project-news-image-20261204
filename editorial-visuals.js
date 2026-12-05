@@ -47,14 +47,14 @@
       return rect(0,0,600,190,'#dce9ec')
         +line(94,62,558,62,'#b9cdd3',2)+line(94,102,558,102,'#b9cdd3',2)
         +line(94,baseline,558,baseline,'#547887',3,'data-chart-zero="true"')
-        +text(62,149,'0',24,'#476673')
+        +text(62,149,'0',40,'#476673')
         +rect(177,baseline-positive,78,positive,'#457d99','data-chart-value="'+october.value+'" data-chart-fact="'+october.id+'"')
         +rect(386,baseline,78,negative,'#b64034','data-chart-value="'+(-november.value)+'" data-chart-fact="'+november.id+'"')
-        +text(215,baseline-positive-11,'+'+october.display,27,'#245b80','text-anchor="middle" data-chart-fact="'+october.id+'"')
-        +text(425,128,'−'+november.display,30,'#a9372d','text-anchor="middle" data-chart-fact="'+november.id+'"')
+        +text(215,baseline-positive-11,'+'+october.display,40,'#245b80','text-anchor="middle" data-chart-fact="'+october.id+'"')
+        +text(425,128,'−'+november.display,40,'#a9372d','text-anchor="middle" data-chart-fact="'+november.id+'"')
         +line(425,142,425,153,'#a9372d',3)
-        +text(215,179,'OCTOBER',23,'#385f72','text-anchor="middle"')
-        +text(425,179,'NOVEMBER',23,'#385f72','text-anchor="middle"');
+        +text(215,179,'OCT',40,'#385f72','text-anchor="middle"')
+        +text(425,179,'NOV',40,'#385f72','text-anchor="middle"');
     },
     papua: () => rect(0,0,600,190,'#b5d6dd')
       +path('M0 115L72 55 129 93 205 35 293 107 365 52 451 100 525 49 600 112V190H0Z','#79a88e')
@@ -159,6 +159,6 @@
   window.scene = (name, description, variant='lead') => {
     if (!scenes[name]) return originalScene(name, description, variant);
     const title = String(description).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-    return `<svg class="scene" viewBox="0 0 600 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Conceptual illustration: ${title}"><title>Conceptual illustration: ${title}</title>${scenes[name]()}</svg>`;
+    return `<svg class="scene" viewBox="0 0 600 190" preserveAspectRatio="xMidYMid ${name==='jobs'?'meet':'slice'}" role="img" aria-label="Conceptual illustration: ${title}"><title>Conceptual illustration: ${title}</title>${scenes[name]()}</svg>`;
   };
 })();

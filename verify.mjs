@@ -56,7 +56,7 @@ try{
     const range=document.createRange();range.selectNodeContents(node);
     const owner=parent.closest('[data-story-id]')||parent;
     const box=owner.getBoundingClientRect();
-      const role=parent.closest('.brief-copy')?'brief':parent.closest('h1,h2,h3')&&!parent.closest('.panel-title')?'headline':parent.closest('a[data-source-id]')?'source':parent.closest('.caption')?(parent.closest('.lead')?'leadCaption':'caption'):'metadata';
+      const role=parent.closest('.brief-copy')?'brief':parent.closest('h1,.story h2,.story h3')?'headline':parent.closest('a[data-source-id]')?'source':parent.closest('.caption')?(parent.closest('.lead')?'leadCaption':'caption'):'metadata';
       for(const r of range.getClientRects()){
        const text=node.textContent.trim();
        textRects.push({text,role,id:+owner.dataset.storyId||null,x:r.x,y:r.y,right:r.right,bottom:r.bottom,clipped:r.x<box.x-1||r.right>box.right+1||r.y<box.y-1||r.bottom>box.bottom+1,fontSize:parseFloat(getComputedStyle(parent).fontSize)/2});
@@ -84,7 +84,7 @@ try{
    }
     const sourceLinks=[...document.querySelectorAll('a[data-source-id]')].map(el=>({id:el.dataset.sourceId,href:el.href}));
     const composition={leads:document.querySelectorAll('.lead').length,supporting:document.querySelectorAll('.medium').length,briefs:document.querySelectorAll('.brief').length,scenes:document.querySelectorAll('.scene').length,pins:document.querySelectorAll('.map-pin').length,marks:document.querySelectorAll('[data-map-story-id]').length};
-     const typographyMinimum={headline:16,brief:14,source:11,leadCaption:12.5,caption:11,metadata:10};
+      const typographyMinimum={headline:window.NEWS_EDITION.output.minHeadlinePx,brief:window.NEWS_EDITION.output.minBriefPx,source:window.NEWS_EDITION.output.minSourcePx,leadCaption:18,caption:18,metadata:window.NEWS_EDITION.output.minTextPx};
      const svgText=[...document.querySelectorAll('svg text')].map(el=>{const r=el.getBoundingClientRect(),outer=el.closest('svg').getBoundingClientRect();return {text:el.textContent,fontSize:parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a/2,clipped:r.left<outer.left-1||r.right>outer.right+1||r.top<outer.top-1||r.bottom>outer.bottom+1};});
      const chartBars=[...document.querySelectorAll('rect[data-chart-fact]')].map(el=>({factId:el.dataset.chartFact,value:+el.dataset.chartValue,y:+el.getAttribute('y'),height:+el.getAttribute('height')}));
      const chartZero=document.querySelector('[data-chart-zero]')?.getAttribute('d')||null;
@@ -93,32 +93,33 @@ try{
  for(const f of audit.fonts)if(!f.loaded)problems.push(`Font not loaded: ${f.family}`);
  for(const s of edition.stories){
   const visible=audit.bindings.find(b=>b.id===s.id);
-  if(!visible||visible.headline!==s.headline)problems.push(`Headline binding ${s.id}`);
-    if(!visible?.source?.includes(s.id<=13?s.displayOutlet||s.outlet:s.short))problems.push(`Source binding ${s.id}`);
+   const featured=edition.presentation.featureIds.includes(s.id);
+   if(!visible||visible.headline!==(s.displayHeadline||s.headline))problems.push(`Headline binding ${s.id}`);
+     if(!visible?.source?.includes(featured?s.displayOutlet||s.outlet:s.short))problems.push(`Source binding ${s.id}`);
    const source=edition.sources.find(source=>source.id===s.sourceIds[0]);
    if(!audit.sourceLinks.some(link=>link.id===source.id&&link.href===source.url))problems.push(`Source URL binding ${s.id}`);
-   if(s.id<=13&&visible?.caption!==s.caption)problems.push(`Caption binding ${s.id}`);
-   if(s.id<=13&&visible?.status!==s.status)problems.push(`Status binding ${s.id}`);
+    if(featured&&visible?.caption!==(s.displayCaption||s.caption))problems.push(`Caption binding ${s.id}`);
+    if(featured&&visible?.status!==s.status)problems.push(`Status binding ${s.id}`);
  }
  for(const g of audit.geometry){
-    if(g.id<=13&&g.padding<24)problems.push(`Card ${g.id} has less than 12 final pixels of text-body padding`);
+     if(g.layout==='feature'&&g.padding<24)problems.push(`Card ${g.id} has less than 12 final pixels of text-body padding`);
   if(g.scrollOverflow>1)problems.push(`Card ${g.id} content exceeds its height by ${g.scrollOverflow/2}px`);
   if(g.horizontalOverflow>1)problems.push(`Story ${g.id} content exceeds its width by ${g.horizontalOverflow/2}px`);
-    if(g.id<=13&&g.children.some(c=>c.bottom>g.height-g.padding+1))problems.push(`Card ${g.id} bottom inset is below 12 final pixels`);
+     if(g.layout==='feature'&&g.children.some(c=>c.bottom>g.height-g.padding+1))problems.push(`Card ${g.id} bottom inset is below 12 final pixels`);
  }
    for(const n of audit.numbers)if(n.fontSize<14)problems.push(`Map number ${n.id} below 14px`);
-   for(const t of audit.svgText)if(t.clipped||t.fontSize<10)problems.push(`SVG label bounds/size: ${t.text}`);
+    for(const t of audit.svgText)if(t.clipped||t.fontSize<18)problems.push(`SVG label bounds/size: ${t.text}`);
    if(audit.chartBars.length!==2||!audit.chartZero)problems.push('Payroll chart requires two data bars and a zero baseline');
    for(const bar of audit.chartBars){const f=edition.facts.find(f=>f.id===bar.factId);if(!f||Math.abs(bar.value)!==f.value||Math.abs(bar.height-Math.abs(bar.value)*0.00058)>0.001||Math.abs((bar.value>0?bar.y+bar.height:bar.y)-141)>0.001)problems.push(`Payroll chart binding/scale: ${bar.factId}`);}
   if(audit.pinCollisions.length)problems.push('Numbered map markers overlap');
    if(edition.stories.length!==31||audit.bindings.length!==31||audit.sourceLinks.length!==31)problems.push('Exactly 31 selected stories and sources are required');
   for(const r of audit.textRects){
    if(r.clipped)problems.push(`Text bounds: ${r.text}`);
-    if(r.fontSize<audit.typographyMinimum[r.role])problems.push(`${r.role} text below the reference-format size: ${r.text}`);
+     if(r.fontSize<audit.typographyMinimum[r.role])problems.push(`${r.role} text below the readability profile: ${r.text}`);
   }
     if(audit.overlaps.length)problems.push(`Text overlaps: ${JSON.stringify(audit.overlaps)}`);
     problems.push(...audit.insetFailures);
-    if(JSON.stringify(audit.composition)!==JSON.stringify({leads:3,supporting:10,briefs:18,scenes:13,pins:13,marks:31}))problems.push('Composition differs from 3 leads + 10 supporting cards + 18 briefs + 31 geographic marks');
+     if(JSON.stringify(audit.composition)!==JSON.stringify({leads:6,supporting:0,briefs:25,scenes:6,pins:0,marks:31}))problems.push('Composition differs from 6 illustrated reports + 25 briefs + 31 regional dots');
  const first=await page.locator('#artboard').screenshot({animations:'disabled'});
  await load();
   const second=await page.locator('#artboard').screenshot({animations:'disabled'});
@@ -136,9 +137,9 @@ try{
 const validator=await import(pathToFileURL(path.join(process.env.USERPROFILE,'.config/opencode/scripts/lib/news-infographic-data.mjs')).href);
 const canonical=validator.validateEdition(edition);
 // Preserve the generic validator result, including its uniform 18px requirement.
-// The explicitly requested reference uses a documented tiered typography profile.
+// Keep the uniform 18px template result visible while testing the declared candidate profile.
 const contentFailures=canonical.failures.filter(failure=>failure.code!=='MIN_TEXT');
-for(const failure of canonical.failures.filter(failure=>failure.code==='MIN_TEXT'))profileLimitations.push(`${failure.code}: ${failure.detail}; the user-reference profile uses the recorded role sizes instead.`);
+for(const failure of canonical.failures.filter(failure=>failure.code==='MIN_TEXT'))profileLimitations.push(`${failure.code}: ${failure.detail}; candidate role sizes are recorded separately.`);
 for(const failure of contentFailures)problems.push(`${failure.code}: ${failure.detail}`);
 const dataConsistency={status:contentFailures.length?'FAIL':'PASS',failures:contentFailures,scope:'Source/date/fact/projection consistency; the separate uniform-type template result is preserved in canonical.'};
 if(errors.length||network.length)problems.push('Browser errors or failed assets');
@@ -154,7 +155,7 @@ for(let run=1;run<=2;run++){
 const bytes=fs.statSync(path.join(root,'entry.png')).size;
 const metadata=await sharp(path.join(root,'entry.png')).metadata();
 if(bytes>1048576||metadata.width!==1024||metadata.height!==1024||metadata.format!=='png')problems.push('Invalid entry image');
-const report={status:problems.length?'FAIL':'PASS',releaseStatus:'REVIEW_REQUIRED',scope:'User-reference format: local geometry, role-specific typography, data consistency, source bindings and offline program smoke tests. The generic uniform-type template result is retained separately; not an official competition verdict.',stories:edition.stories.length,regions:new Set(edition.stories.map(s=>s.region)).size,bytes,sha256:hash(fs.readFileSync(path.join(root,'entry.png'))),renderHashes,canonical,dataConsistency,profileLimitations,runtime,browser:{errors,network},audit,problems};
+const report={status:problems.length?'FAIL':'PASS',releaseStatus:'REVIEW_REQUIRED',scope:'Readability edition: local geometry, role-specific typography, data consistency, source bindings and offline program smoke tests. Generic template findings are preserved; not an official competition verdict.',stories:edition.stories.length,regions:new Set(edition.stories.map(s=>s.region)).size,bytes,sha256:hash(fs.readFileSync(path.join(root,'entry.png'))),renderHashes,canonical,dataConsistency,profileLimitations,runtime,browser:{errors,network},audit,problems};
 fs.writeFileSync(path.join(output,'verification.json'),JSON.stringify(report,null,2));
 console.log(JSON.stringify({status:report.status,releaseStatus:report.releaseStatus,stories:report.stories,regions:report.regions,bytes,sha256:report.sha256,deterministic:renderHashes[0]===renderHashes[1],dataConsistency:dataConsistency.status,genericTemplate:canonical.status,profileLimitations,runtime:runtime.map(r=>r.exitCode),problems},null,2));
 if(problems.length)process.exitCode=1;
